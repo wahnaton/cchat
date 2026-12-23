@@ -1,0 +1,22 @@
+namespace cchat
+
+const ROUTE_HEALTH: u32 = 1
+
+pub layer Cchat: http.App {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(http.Method.Get, "/health", ROUTE_HEALTH)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        match req.route_id() {
+            ROUTE_HEALTH => http.Response.text(200, "ok"),
+            _ => http.Response.text(404, "not found"),
+        }
+    }
+}
+
+pub fn main() needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
+    provide { Cchat } {
+        http.serve(8080)?
+    }
+}
