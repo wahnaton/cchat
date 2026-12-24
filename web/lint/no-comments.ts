@@ -1,3 +1,5 @@
+import type { Plugin } from '@oxlint/plugins'
+
 export default {
   meta: { name: 'project' },
   rules: {
@@ -16,4 +18,4 @@ export default {
       },
     },
   },
-}
+} satisfies Plugin
