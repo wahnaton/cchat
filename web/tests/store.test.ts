@@ -81,6 +81,20 @@ test('a list requested before a message arrived does not undo it', async () => {
   expect(chatLoads()).toBe(2)
 })
 
+test('the first list to arrive shows while a newer one loads, and never replaces it', async () => {
+  useStore.setState({ chats: undefined })
+  const finishFirst = holdNextLoad()
+  const first = loadChats()
+  const finishSecond = holdNextLoad()
+  const second = loadChats()
+  finishFirst([ada])
+  await first
+  expect(useStore.getState().chats).toEqual([ada])
+  finishSecond([bob, ada])
+  await second
+  expect(useStore.getState().chats).toEqual([bob, ada])
+})
+
 test('a message for the chat on screen loads it, marks it read and moves it to the top', async () => {
   useStore.setState({ conversation: { chat: 2, messages: [], hasOlder: true } })
   await receive(fromBob)

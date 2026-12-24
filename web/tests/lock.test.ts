@@ -204,3 +204,28 @@ test.each([
     expect(requests).toBe(2)
   },
 )
+
+const OPEN = JSON.stringify({ open: true, seconds: 60, vague: false })
+const HALF = OPEN.slice(0, 9)
+
+const droppedMidway = () =>
+  new Response(
+    new ReadableStream({
+      start: (body) => {
+        body.enqueue(new TextEncoder().encode(HALF))
+        body.error(new TypeError('network error'))
+      },
+    }),
+  )
+
+test.each([
+  ['drops midway', droppedMidway],
+  ['ends early', () => new Response(HALF)],
+])('chats still open after an answer that %s', async (_, cutOff) => {
+  const answers = [cutOff(), new Response(OPEN)]
+  vi.stubGlobal('fetch', () => Promise.resolve(answers.shift()))
+  await start()
+  expect(useStore.getState().lock).toBe('away')
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(useStore.getState().lock).toBe('open')
+})

@@ -75,7 +75,11 @@ const call = async (method: string, path: string, body?: object): Promise<unknow
       throw new ApiError(0, UNREACHABLE)
     })
   if (!ok) throw new ApiError(status, problemIn(text))
-  return JSON.parse(text)
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new ApiError(0, UNREACHABLE)
+  }
 }
 
 export const signIn = (name: string) => call('POST', '/sessions', { name })
