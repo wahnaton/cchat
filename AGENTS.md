@@ -2,6 +2,8 @@
 - In `server/app`, `app.blood` is the controller: routes and responses. Each topic folder has `types.blood`, `manager.blood` for decisions and `accessor.blood` for all its SQL. Only managers call accessors.
 - `web/`: React and Vite. `npm run dev` proxies API calls to the server on port 8787.
 - Run `npm run build` in the folder you changed. It lints, tests and builds.
+- While editing server code, check with `blood check app` in `server/`, and save `npm run build` for before you push.
+- Never `sleep` or poll for GitHub checks. Subscribe to the pull request and end your turn.
 - After changing SQL or live updates, also run `npm run e2e` in `server/` while `npm run dev` is running there.
 - Local server data is in `server/.cloudflare/state`. Delete it to start over.
 - Follow `blood guide style` and `blood guide naming`.
