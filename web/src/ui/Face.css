@@ -10,8 +10,7 @@
   box-shadow:
     0 0 0 1px var(--brass),
     inset 0 0 0 calc(var(--size) * 0.075) #fff,
-    inset 0 0 0 calc(var(--size) * 0.075 + 1px) var(--blue),
+    inset 0 0 0 calc(var(--size) * 0.075 + 1px) currentColor,
     0 3px 8px rgb(18 45 110 / 0.22);
   color: var(--blue);
-  font: 600 calc(var(--size) * 0.42) / 1 var(--serif);
 }

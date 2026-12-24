@@ -1,6 +1,6 @@
 import './Plate.css'
 import { type IconName, Shape } from './Icon.tsx'
-import { initialOf } from './initial.ts'
+import { toiletColor } from './toiletColor.ts'
 
 const PETALS = Array.from({ length: 12 }, (_, index) => index * 30)
 
@@ -47,7 +47,14 @@ const Paints = () => (
 type Props = { size: number } & ({ icon: IconName } | { name: string })
 
 export const Plate = ({ size, ...middle }: Props) => (
-  <svg className="plate" width={size} height={size} viewBox="0 0 200 200" aria-hidden="true">
+  <svg
+    className="plate"
+    width={size}
+    height={size}
+    viewBox="0 0 200 200"
+    aria-hidden="true"
+    style={'name' in middle ? { color: toiletColor(middle.name) } : undefined}
+  >
     <Paints />
     <circle cx="100" cy="100" r="98" fill="url(#glaze)" stroke="url(#brass)" strokeWidth="3" />
     <circle cx="100" cy="100" r="91" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -56,15 +63,9 @@ export const Plate = ({ size, ...middle }: Props) => (
     ))}
     <circle cx="100" cy="100" r="59" fill="url(#well)" stroke="currentColor" strokeWidth="1.8" />
     <circle cx="100" cy="100" r="55.5" fill="none" stroke="currentColor" strokeWidth=".7" />
-    {'icon' in middle ? (
-      <g transform="translate(61 61) scale(3.25)">
-        <Shape name={middle.icon} />
-      </g>
-    ) : (
-      <text x="100" y="121" textAnchor="middle" fill="currentColor">
-        {initialOf(middle.name)}
-      </text>
-    )}
+    <g transform="translate(61 61) scale(3.25)">
+      <Shape name={'icon' in middle ? middle.icon : 'toilet'} />
+    </g>
     <path
       d="M26 70A80 80 0 0 1 68 27"
       fill="none"
