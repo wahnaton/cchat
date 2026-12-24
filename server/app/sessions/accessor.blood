@@ -1,0 +1,45 @@
+namespace cchat
+
+const FIND_SESSION: str = """
+    SELECT s.user_id, u.name, s.open_until, unixepoch() AS now
+    FROM sessions s JOIN users u ON u.id = s.user_id
+    WHERE s.token = ? AND s.created_at > unixepoch() - ?
+    """
+
+priv fn save_dev_user(name: str) -> User needs { Db } fails { Problem } {
+    let user = one_row(
+        """
+        INSERT INTO users (provider, account_id, name) VALUES ('dev', ?1, ?1)
+        ON CONFLICT (provider, account_id) DO UPDATE SET name = excluded.name
+        RETURNING id, name
+        """,
+        [text(name)],
+    )?
+    User { id: user.int("id"), name: user.text("name") }
+}
+
+priv fn insert_session(user: i64) -> str needs { Db } fails { Problem } {
+    one_row(
+        "INSERT INTO sessions (token, user_id) VALUES (lower(hex(randomblob(32))), ?) RETURNING token",
+        [int(user)],
+    )?.text("token")
+}
+
+priv fn load_session(token: str, max_age: i64) -> Option<Session> needs { Db } fails { Problem } {
+    let .Some(row) = first_row(FIND_SESSION, [text(token), int(max_age)])? else { return .None }
+    .Some(Session {
+        token: token.clone(),
+        user: row.int("user_id"),
+        name: row.text("name"),
+        open_until: row.int("open_until"),
+        now: row.int("now"),
+    })
+}
+
+priv fn set_open_until(token: str, open_until: i64) needs { Db } fails { Problem } {
+    run("UPDATE sessions SET open_until = ? WHERE token = ?", [int(open_until), text(token)])?
+}
+
+priv fn lock_all_devices(user: i64) needs { Db } fails { Problem } {
+    run("UPDATE sessions SET open_until = 0 WHERE user_id = ?", [int(user)])?
+}

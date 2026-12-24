@@ -1,0 +1,38 @@
+namespace cchat
+
+const OPEN_SECONDS: i64 = 60
+
+priv fn show_me(s: Session) -> Me needs { Db } fails { Problem } {
+    Me { id: s.user, name: s.name.clone(), open: seconds_open(s) > 0, toilets: load_toilets(s.user)? }
+}
+
+priv fn put_toilet(s: Session, place: str, pin: Pin) -> Toilet needs { Db } fails { Problem } {
+    if place != "home" && place != "work" { fail problem(404, "A toilet is home or work.") }
+    let spot = cchat.rules.Spot { lat: pin.lat, lon: pin.lon }
+    if !spot.is_on_earth() { fail problem(400, "That isn't a place on Earth.") }
+    let toilet = Toilet { place: place.clone(), lat: pin.lat, lon: pin.lon, changed_at: change_time(s, place)? }
+    save_toilet(s.user, toilet)?
+    lock_all_devices(s.user)?
+    toilet
+}
+
+priv fn change_time(s: Session, place: str) -> i64 needs { Db } fails { Problem } {
+    let .Some(changed_at) = toilet_changed_at(s.user, place)? else { return s.now }
+    match cchat.rules.toilet_move(changed_at, s.now) {
+        .Fix => changed_at,
+        .Yearly => s.now,
+        .Refused => fail problem(409, "You can change this toilet once a year."),
+    }
+}
+
+priv fn check_location_now(s: Session, at: Location) -> Lock needs { Db } fails { Problem } {
+    let phone = cchat.rules.Spot { lat: at.lat, lon: at.lon }
+    if !phone.is_on_earth() || at.accuracy < 0.0 { fail problem(400, "That isn't a location.") }
+    let readings = [
+        cchat.rules.read_location(phone, at.accuracy, cchat.rules.Spot { lat: t.lat, lon: t.lon })
+        for t in load_toilets(s.user)?
+    ]
+    let seconds = if readings.contains(.Near) { OPEN_SECONDS } else if readings.contains(.Vague) { seconds_open(s) } else { 0 }
+    set_open_until(s.token, s.now + seconds)?
+    Lock { open: seconds > 0, seconds }
+}

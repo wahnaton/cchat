@@ -1,0 +1,7 @@
+namespace cchat
+
+@derive(std.Json)
+struct Chat { id: i64, friend: str, unread: i64 }
+
+@derive(Copy)
+struct Unread { user: i64, count: i64 }

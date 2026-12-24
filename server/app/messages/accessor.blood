@@ -1,0 +1,32 @@
+namespace cchat
+
+priv fn load_messages(chat: i64, before: Option<i64>, limit: i64) -> Vec<Message> needs { Db } fails { Problem } {
+    let found = rows(
+        """
+        SELECT * FROM (
+            SELECT id, sender_id, type, content, sent_at FROM messages
+            WHERE chat_id = ?1 AND (?2 IS NULL OR id < ?2)
+            ORDER BY id DESC LIMIT ?3
+        ) ORDER BY id
+        """,
+        [int(chat), int_or_null(before), int(limit)],
+    )?
+    [read_message(m) for m in found]
+}
+
+priv fn insert_message(chat: i64, sender: i64, content: str) -> Message needs { Db } fails { Problem } {
+    read_message(one_row(
+        "INSERT INTO messages (chat_id, sender_id, content) VALUES (?, ?, ?) RETURNING id, sender_id, type, content, sent_at",
+        [int(chat), int(sender), text(content)],
+    )?)
+}
+
+priv fn read_message(row: artery.Row) -> Message {
+    Message {
+        id: row.int("id"),
+        sender: row.int("sender_id"),
+        kind: row.text("type"),
+        content: row.text("content"),
+        sent_at: row.int("sent_at"),
+    }
+}
