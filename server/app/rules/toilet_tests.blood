@@ -2,14 +2,22 @@ namespace cchat.rules
 
 const HOUR: i64 = 3600
 const DAY: i64 = 24 * HOUR
+const HERE: Spot = Spot { lat: 32.7157, lon: -117.1611 }
+const THERE: Spot = Spot { lat: 32.7157, lon: -117.1612 }
 
 test "a toilet can be fixed on its first day" {
-    assert toilet_move(0, HOUR) == Move.Fix
-    assert toilet_move(0, 23 * HOUR) == Move.Fix
-    assert toilet_move(0, 25 * HOUR) == Move.Refused
+    assert toilet_move(HERE, THERE, 0, HOUR) == Move.Fix
+    assert toilet_move(HERE, THERE, 0, 23 * HOUR) == Move.Fix
+    assert toilet_move(HERE, THERE, 0, 25 * HOUR) == Move.Refused
 }
 
 test "a toilet can move after a year" {
-    assert toilet_move(0, 364 * DAY) == Move.Refused
-    assert toilet_move(0, 366 * DAY) == Move.Yearly
+    assert toilet_move(HERE, THERE, 0, 364 * DAY) == Move.Refused
+    assert toilet_move(HERE, THERE, 0, 366 * DAY) == Move.Yearly
+}
+
+test "saving a toilet where it already is never counts as a move" {
+    for age in [HOUR, 25 * HOUR, 366 * DAY] {
+        assert toilet_move(HERE, HERE, 0, age) == Move.Stay
+    }
 }
