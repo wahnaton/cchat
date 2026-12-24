@@ -22,7 +22,7 @@ async function signIn(name) {
 	};
 	const { status, cookie, body } = await call("POST", "/sessions", { name });
 	assert.equal(status, 201);
-	return { id: body.id, cookie, call: (method, path, json) => call(method, path, json, cookie) };
+	return { id: body.id, name, cookie, call: (method, path, json) => call(method, path, json, cookie) };
 }
 
 async function listen(user) {
@@ -76,6 +76,7 @@ test("a message waits, locked, until its reader is at a toilet", async () => {
 	assert.deepEqual((await ada.call("POST", "/location-checks", at(HOME))).body, {
 		open: true,
 		seconds: 60,
+		vague: false,
 	});
 
 	const bobs = await listen(bob);
@@ -107,7 +108,11 @@ test("a message waits, locked, until its reader is at a toilet", async () => {
 test("a vague location opens nothing, and moving a toilet locks again", async () => {
 	const { ada } = await friends();
 	await ada.call("PUT", "/toilets/work", HOME);
-	assert.equal((await ada.call("POST", "/location-checks", at(HOME, 80))).body.open, false);
+	assert.deepEqual((await ada.call("POST", "/location-checks", at(HOME, 80))).body, {
+		open: false,
+		seconds: 0,
+		vague: true,
+	});
 	assert.equal((await ada.call("POST", "/location-checks", at(HOME))).body.open, true);
 	assert.equal((await ada.call("POST", "/location-checks", at(HOME, 80))).body.open, true);
 	assert.equal((await ada.call("PUT", "/toilets/work", AWAY)).status, 200);
@@ -132,6 +137,9 @@ test("strangers can't read or write a chat, and invites are checked", async () =
 	await eve.call("POST", "/location-checks", at(HOME));
 	assert.equal((await eve.call("GET", `/chats/${chat}/messages`)).status, 404);
 	assert.equal((await eve.call("POST", `/chats/${chat}/messages`, { text: "hi" })).status, 404);
+	assert.deepEqual((await eve.call("GET", `/invites/${code}`)).body, { id: ada.id, name: ada.name });
+	assert.equal((await eve.call("GET", "/invites/nope")).status, 404);
+	assert.equal((await ada.call("GET", `/invites/${code}`)).status, 400);
 	assert.equal((await eve.call("POST", "/friendships", { code: "nope" })).status, 404);
 	assert.equal((await ada.call("POST", "/friendships", { code })).status, 400);
 	assert.equal((await bob.call("POST", "/friendships", { code })).body.chat, chat);
