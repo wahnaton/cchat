@@ -1,0 +1,38 @@
+.sheet {
+  width: calc(100% - 16px);
+  max-width: calc(var(--column) - 16px);
+  margin: auto auto 8px;
+  padding: 16px 20px 22px;
+  border: 0;
+  border-radius: 38px;
+  background: rgb(255 255 255 / 0.74);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  color: inherit;
+  text-align: center;
+}
+
+.sheet::backdrop {
+  background: rgb(10 30 60 / 0.22);
+}
+
+.sheet h2 {
+  margin-top: 14px;
+  color: var(--title);
+  font: 600 22px/28px var(--serif);
+  letter-spacing: -0.26px;
+}
+
+.sheet p {
+  margin-top: 6px;
+  color: var(--secondary);
+}
+
+.sheet .invite-link {
+  min-height: 22px;
+  overflow: hidden;
+  margin: 22px 8px;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

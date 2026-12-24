@@ -3,5 +3,8 @@ namespace cchat
 @derive(std.Json)
 pub struct Invite { pub code: str }
 
+@derive(std.Json)
+struct Inviter { id: i64, name: str }
+
 @derive(std.Json, Copy)
 struct Friendship { chat: i64 }
