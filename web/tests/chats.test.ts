@@ -1,0 +1,18 @@
+import { expect, test } from 'vitest'
+import { moveToTop } from '../src/state/chats.ts'
+
+const ada = { id: 1, friend: 'Ada', unread: 0 }
+const bob = { id: 2, friend: 'Bob', unread: 2 }
+const cy = { id: 3, friend: 'Cy', unread: 5 }
+
+test('a chat moves to the top with its new unread count, and the rest keep their order', () => {
+  expect(moveToTop([ada, bob, cy], 3, 6)).toEqual([{ ...cy, unread: 6 }, ada, bob])
+})
+
+test('a chat moved without a new count keeps the one it had', () => {
+  expect(moveToTop([ada, bob, cy], 2)).toEqual([bob, ada, cy])
+})
+
+test('a chat that is not listed cannot be moved', () => {
+  expect(moveToTop([ada, bob], 3, 1)).toBeUndefined()
+})

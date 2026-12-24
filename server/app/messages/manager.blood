@@ -17,10 +17,9 @@ priv fn mark_new_read(s: Session, chat: i64, already_read: i64, page: Vec<Messag
 }
 
 priv fn send_message(s: Session, chat: i64, draft: Draft) -> Sent needs { Db, Inbox } fails { Problem } {
-    must_be_member(s, chat)?
     if draft.text.trim().is_empty() { fail problem(400, "A message can't be empty.") }
     if draft.text.len() > MAX_MESSAGE_BYTES { fail problem(400, "That message is too long.") }
-    let message = insert_message(chat, s.user, draft.text)?
+    let .Some(message) = insert_message(chat, s.user, draft.text)? else { fail problem(404, "No such chat.") }
     let missed = try { tell_others(s, chat)?; "" } catch { Problem { message, .. } => message }
     Sent { message, missed }
 }
