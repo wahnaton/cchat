@@ -17,20 +17,21 @@ const apiPaths = [
   '/chats',
 ]
 
-const allowCookiesOverHttp: ProxyOptions['configure'] = (proxy) => {
-  proxy.on('proxyRes', ({ headers }) => {
-    const cookies = headers['set-cookie']
-    if (cookies) headers['set-cookie'] = cookies.map((cookie) => cookie.replace(/; *Secure/i, ''))
-  })
-}
+const keepCookies =
+  (demoSession: { cookie?: string }): ProxyOptions['configure'] =>
+  (proxy) => {
+    proxy.on('proxyRes', ({ headers }) => {
+      const cookies = headers['set-cookie']
+      if (!cookies) return
+      headers['set-cookie'] = cookies.map((cookie) => cookie.replace(/; *Secure/i, ''))
+      delete demoSession.cookie
+    })
+  }
 
 export default defineConfig(async ({ command, mode }) => {
   const demo = command === 'serve' && mode === 'demo'
-  const target = {
-    target: server,
-    configure: allowCookiesOverHttp,
-    ...(demo && { headers: { cookie: await seedDemo(server) } }),
-  }
+  const headers = demo ? { cookie: await seedDemo(server) } : {}
+  const target = { target: server, headers, configure: keepCookies(headers) }
   return {
     plugins: [react(), demo && demoLocation],
     server: {

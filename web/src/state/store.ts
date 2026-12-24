@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import * as api from './api.ts'
 import { moveToTop } from './chats.ts'
 import { type Conversation, joinNewest, joinSent } from './conversation.ts'
+import { replaceRoute } from './route.ts'
 import type { Waiting } from './socket.ts'
 
 export type Lock = 'open' | 'away' | 'vague' | 'refused'
@@ -99,6 +100,16 @@ export const rename = async (typed: string) => {
   } catch (error) {
     report(error)
     return false
+  }
+}
+
+export const signOut = async () => {
+  try {
+    await api.signOut()
+    replaceRoute({ name: 'chats' })
+    location.reload()
+  } catch (error) {
+    report(error)
   }
 }
 

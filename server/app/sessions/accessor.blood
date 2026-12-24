@@ -25,6 +25,10 @@ priv fn insert_session(user: i64) -> str needs { Db } fails { Problem } {
     )?.text("token")
 }
 
+priv fn delete_session(token: str) needs { Db } fails { Problem } {
+    run("DELETE FROM sessions WHERE token = ?", [text(token)])?
+}
+
 priv fn load_session(token: str, max_age: i64) -> Option<Session> needs { Db } fails { Problem } {
     let .Some(row) = first_row(FIND_SESSION, [text(token), int(max_age)])? else { return .None }
     .Some(Session {

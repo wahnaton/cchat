@@ -77,6 +77,14 @@ test("the sign-in cookie is only for HTTPS and hidden from scripts", async () =>
 	assert.ok(attributes.includes("HttpOnly"));
 });
 
+test("signing out ends the session on that device only", async () => {
+	const name = `Ada ${crypto.randomUUID()}`;
+	const [phone, laptop] = [await signIn(name), await signIn(name)];
+	assert.equal((await phone.call("DELETE", "/sessions")).cookie, "sid=");
+	assert.equal((await phone.call("GET", "/me")).status, 401);
+	assert.equal((await laptop.call("GET", "/me")).body.id, laptop.id);
+});
+
 test("a new name reaches friends and survives signing in again", async () => {
 	const { ada, bob } = await friends();
 	assert.equal((await ada.call("PUT", "/me/name", { name: " Countess " })).body.name, "Countess");
