@@ -1,0 +1,58 @@
+import { useSyncExternalStore } from 'react'
+import type { Place } from './api.ts'
+
+export type Route =
+  | { name: 'chats' }
+  | { name: 'invite' }
+  | { name: 'chat'; id: number }
+  | { name: 'toilets' }
+  | { name: 'toilet'; place: Place }
+  | { name: 'accept'; code: string }
+
+export const pathTo = (route: Route) => {
+  switch (route.name) {
+    case 'chats':
+      return '#/'
+    case 'invite':
+      return '#/invite'
+    case 'chat':
+      return `#/chats/${String(route.id)}`
+    case 'toilets':
+      return '#/toilets'
+    case 'toilet':
+      return `#/toilets/${route.place}`
+    case 'accept':
+      return `#/invite/${route.code}`
+  }
+}
+
+export const parseRoute = (hash: string): Route => {
+  const [, section, detail] = hash.split('/')
+  if (section === 'toilets') {
+    return detail === 'home' || detail === 'work'
+      ? { name: 'toilet', place: detail }
+      : { name: 'toilets' }
+  }
+  if (section === 'invite') {
+    return detail && /^\w+$/.test(detail) ? { name: 'accept', code: detail } : { name: 'invite' }
+  }
+  if (section === 'chats' && detail && /^\d+$/.test(detail)) {
+    return { name: 'chat', id: Number(detail) }
+  }
+  return { name: 'chats' }
+}
+
+export const inviteLink = (code: string) => `${location.origin}/${pathTo({ name: 'accept', code })}`
+
+export const replaceRoute = (route: Route) => {
+  location.replace(pathTo(route))
+}
+
+const onHashChange = (listener: () => void) => {
+  window.addEventListener('hashchange', listener)
+  return () => {
+    window.removeEventListener('hashchange', listener)
+  }
+}
+
+export const useRoute = () => parseRoute(useSyncExternalStore(onHashChange, () => location.hash))

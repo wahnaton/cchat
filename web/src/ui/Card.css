@@ -1,0 +1,42 @@
+.card {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border-radius: 26px;
+  background: linear-gradient(rgb(255 255 255 / 0.96), rgb(243 247 253 / 0.9));
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    inset 0 -2px 6px rgb(120 150 200 / 0.18),
+    0 0 0 1px rgb(184 146 74 / 0.45),
+    0 12px 30px rgb(18 45 110 / 0.12);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  height: 64px;
+  align-items: center;
+  gap: 14px;
+  padding-left: 16px;
+}
+
+.row-text {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 18px;
+}
+
+li:not(:last-child) .row-text {
+  box-shadow: inset 0 -0.5px 0 var(--separator);
+}
+
+.row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
