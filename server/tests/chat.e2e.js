@@ -165,6 +165,10 @@ test("older messages load in order, before a given one", async () => {
 	assert.deepEqual(await texts(`?before=${sent[2].id}`), ["one", "two"]);
 	assert.deepEqual(await texts(`?before=${sent[0].id}`), []);
 
+	const unread = async (user) => (await user.call("GET", "/chats")).body[0].unread;
+	assert.deepEqual([await unread(ada), await unread(bob)], [0, 3]);
+	await bob.call("GET", `${path}?before=${sent[2].id}`);
+	assert.equal(await unread(bob), 1);
 	await bob.call("GET", path);
 	await bob.call("GET", `${path}?before=${sent[2].id}`);
 	assert.equal((await bob.call("GET", "/chats")).body[0].unread, 0);
