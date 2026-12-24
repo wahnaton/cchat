@@ -6,6 +6,7 @@ import { RoundLink } from '../ui/buttons.tsx'
 import '../ui/Card.css'
 import { FriendFace } from '../ui/Face.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { Loading } from '../ui/Loading.tsx'
 import { Page } from '../ui/Page.tsx'
 import { Plate } from '../ui/Plate.tsx'
 import { Say } from '../ui/Say.tsx'
@@ -65,6 +66,7 @@ export const Chats = ({ inviting }: { inviting: boolean }) => {
     <>
       <Page tab="chats">
         <h1>Chats</h1>
+        {!chats && <Loading />}
         {chats?.length === 0 && <NoFriends />}
         {chats && chats.length > 0 && (
           <>

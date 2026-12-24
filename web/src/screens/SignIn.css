@@ -17,8 +17,9 @@
 }
 
 .sign-in p {
-  margin: 6px 0 auto;
-  color: var(--secondary);
+  margin: 2px 0 auto;
+  color: var(--title);
+  font: 400 20px/26px var(--serif);
 }
 
 .sign-in form {

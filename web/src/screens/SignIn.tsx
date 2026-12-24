@@ -10,7 +10,7 @@ export const SignIn = () => {
     <main className="sign-in">
       <Plate icon="toilet" size={224} />
       <h1>CrapChat</h1>
-      <p>Chat with friends on the toilet.</p>
+      <p>The “Number 2” app</p>
       <form
         onSubmit={(event) => {
           event.preventDefault()
