@@ -7,3 +7,6 @@
 - Follow `blood guide style` and `blood guide naming`.
 - Never write code comments.
 - Every test must be able to fail when behavior breaks. No tautological tests.
+- Keep docs concise. Put context in commit messages and pull requests.
+- Group related changes into few commits.
+- Pull requests say how the change was tested.
