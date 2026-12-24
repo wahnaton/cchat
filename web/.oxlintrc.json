@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
-  "jsPlugins": ["./lint/no-comments.js"],
+  "extends": ["./lint/strict-typescript.json"],
+  "options": { "typeAware": true, "typeCheck": true },
+  "plugins": ["typescript", "react", "oxc"],
+  "jsPlugins": ["./lint/no-comments.ts"],
   "rules": {
     "project/no-comments": "error",
     "react/rules-of-hooks": "error",
