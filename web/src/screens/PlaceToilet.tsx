@@ -2,6 +2,7 @@ import { lazy, type ReactNode, Suspense, useState } from 'react'
 import type { Place, Spot } from '../state/api.ts'
 import { saveToilet, useStore } from '../state/store.ts'
 import { RoundButton } from '../ui/buttons.tsx'
+import { MapBoundary } from '../ui/MapBoundary.tsx'
 import './PlaceToilet.css'
 
 const PinMap = lazy(() => import('../ui/PinMap.tsx'))
@@ -33,9 +34,11 @@ export const PlaceToilet = ({ place, saved, leave, onSaved, children }: Props) =
   return (
     <main className="place">
       {start && (
-        <Suspense>
-          <PinMap start={start} zoomedOut={start === WHOLE_WORLD} onPin={setPin} />
-        </Suspense>
+        <MapBoundary>
+          <Suspense>
+            <PinMap start={start} zoomedOut={start === WHOLE_WORLD} onPin={setPin} />
+          </Suspense>
+        </MapBoundary>
       )}
       <div className="place-bar">
         {leave}

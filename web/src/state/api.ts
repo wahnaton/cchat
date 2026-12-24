@@ -59,17 +59,22 @@ const problemIn = (body: string) => {
 }
 
 const call = async (method: string, path: string, body?: object): Promise<unknown> => {
-  const response = await fetch(path, {
+  const { ok, status, text } = await fetch(path, {
     method,
     ...(body && {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }),
-  }).catch(() => {
-    throw new ApiError(0, UNREACHABLE)
   })
-  const text = await response.text()
-  if (!response.ok) throw new ApiError(response.status, problemIn(text))
+    .then(async (response) => ({
+      ok: response.ok,
+      status: response.status,
+      text: await response.text(),
+    }))
+    .catch(() => {
+      throw new ApiError(0, UNREACHABLE)
+    })
+  if (!ok) throw new ApiError(status, problemIn(text))
   return JSON.parse(text)
 }
 
