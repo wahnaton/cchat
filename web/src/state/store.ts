@@ -31,7 +31,7 @@ export const useStore = create<State>(() => ({
 const { getState: get, setState: set } = useStore
 
 const NOTICE_MS = 5000
-const RETRY_MS = 3000
+export const RETRY_MS = 3000
 let noticeTimer: ReturnType<typeof setTimeout> | undefined
 
 const show = (notice: Notice) => {
