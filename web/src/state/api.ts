@@ -1,0 +1,103 @@
+export type Place = 'home' | 'work'
+
+export interface Spot {
+  lat: number
+  lon: number
+}
+
+export interface Reading extends Spot {
+  accuracy: number
+}
+
+export interface Toilet extends Spot {
+  place: Place
+  changed_at: number
+}
+
+export interface Me {
+  id: number
+  name: string
+  toilets: Toilet[]
+}
+
+export interface Chat {
+  id: number
+  friend: string
+  unread: number
+}
+
+export interface Message {
+  id: number
+  sender: number
+  content: string
+  sent_at: number
+}
+
+export interface LockCheck {
+  open: boolean
+  seconds: number
+  vague: boolean
+}
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+const UNREACHABLE = 'Can’t reach CrapChat.'
+
+const problemIn = (body: string) => {
+  try {
+    return (JSON.parse(body) as { error?: string }).error ?? UNREACHABLE
+  } catch {
+    return UNREACHABLE
+  }
+}
+
+const call = async (method: string, path: string, body?: object): Promise<unknown> => {
+  const response = await fetch(path, {
+    method,
+    ...(body && {
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  }).catch(() => {
+    throw new ApiError(0, UNREACHABLE)
+  })
+  const text = await response.text()
+  if (!response.ok) throw new ApiError(response.status, problemIn(text))
+  return JSON.parse(text)
+}
+
+export const signIn = (name: string) => call('POST', '/sessions', { name })
+
+export const fetchMe = async () => (await call('GET', '/me')) as Me
+
+export const saveToilet = async (place: Place, { lat, lon }: Spot) =>
+  (await call('PUT', `/toilets/${place}`, { lat, lon })) as Toilet
+
+export const checkLocation = async (reading: Reading) =>
+  (await call('POST', '/location-checks', reading)) as LockCheck
+
+export const createInvite = async () => (await call('POST', '/invites')) as { code: string }
+
+export const fetchInviter = async (code: string) =>
+  (await call('GET', `/invites/${code}`)) as { name: string }
+
+export const acceptInvite = async (code: string) =>
+  (await call('POST', '/friendships', { code })) as { chat: number }
+
+export const fetchChats = async () => (await call('GET', '/chats')) as Chat[]
+
+export const fetchMessages = async (chat: number, before?: number) =>
+  (await call(
+    'GET',
+    `/chats/${String(chat)}/messages${before ? `?before=${String(before)}` : ''}`,
+  )) as Message[]
+
+export const sendMessage = async (chat: number, text: string) =>
+  (await call('POST', `/chats/${String(chat)}/messages`, { text })) as Message
