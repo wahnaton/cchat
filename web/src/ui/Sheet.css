@@ -10,14 +10,32 @@
   backdrop-filter: blur(22px) saturate(1.8);
   color: inherit;
   text-align: center;
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
 }
 
 .sheet::backdrop {
   background: rgb(10 30 60 / 0.22);
 }
 
-.sheet h2 {
-  margin-top: 14px;
+.sheet-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.sheet-bar h2 {
   color: var(--title);
   font: 600 22px/28px var(--serif);
   letter-spacing: -0.26px;

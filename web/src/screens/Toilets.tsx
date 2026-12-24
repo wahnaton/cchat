@@ -4,7 +4,6 @@ import { pathTo } from '../state/route.ts'
 import '../ui/Card.css'
 import { IconFace } from '../ui/Face.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import { Page } from '../ui/Page.tsx'
 import { useNow } from '../ui/useNow.ts'
 import './Toilets.css'
 
@@ -45,9 +44,7 @@ const ToiletRow = ({ place, changed_at }: Toilet) => {
 }
 
 export const Toilets = ({ toilets }: { toilets: Toilet[] }) => (
-  <Page tab="toilets">
-    <h1>Toilets</h1>
-    <p className="page-status">The “Number 2” app</p>
+  <>
     <ul className="card">
       {toilets
         .toSorted((a, b) => a.place.localeCompare(b.place))
@@ -58,5 +55,5 @@ export const Toilets = ({ toilets }: { toilets: Toilet[] }) => (
         ))}
     </ul>
     <p className="toilets-rule">You can change each toilet once a year.</p>
-  </Page>
+  </>
 )

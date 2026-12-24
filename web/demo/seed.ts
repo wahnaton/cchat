@@ -34,7 +34,7 @@ const sitDown = async (person: Person) => {
 export const seedDemo = async (server: string) => {
   const { cookie, call: you } = await signIn(
     server,
-    `Demo ${new Date().toISOString()}`,
+    `Demo ${String(Date.now()).slice(-4)}`,
     `demo_${Date.now().toString(36)}`,
   )
   await sitDown(you)

@@ -1,0 +1,28 @@
+.profile {
+  text-align: left;
+}
+
+.profile .say {
+  margin: 12px 0 22px;
+  overflow-wrap: anywhere;
+}
+
+.profile .say h2 {
+  margin-top: 14px;
+}
+
+.profile .say p {
+  margin-top: 2px;
+}
+
+.profile .toilets-rule {
+  margin: 10px 16px 0;
+}
+
+.profile .card {
+  margin: 0 -10px;
+}
+
+.profile .toilet-row .row-text {
+  padding-right: 14px;
+}

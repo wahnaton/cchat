@@ -7,11 +7,10 @@ import '../ui/Card.css'
 import { FriendFace } from '../ui/Face.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Loading } from '../ui/Loading.tsx'
-import { Page } from '../ui/Page.tsx'
+import '../ui/Page.css'
 import { Plate } from '../ui/Plate.tsx'
 import { Say } from '../ui/Say.tsx'
 import './Chats.css'
-import { AddFriendSheet } from './AddFriendSheet.tsx'
 import { FriendRequests } from './FriendRequests.tsx'
 
 const STATUS: Record<Lock, string> = {
@@ -62,29 +61,25 @@ const Friends = ({ chats }: { chats: Chat[] }) => {
   )
 }
 
-export const Chats = ({ adding, username }: { adding: boolean; username: string }) => {
+export const Chats = ({ me }: { me: number }) => {
   const chats = useStore((state) => state.chats)
   return (
-    <>
-      <Page tab="chats">
-        <h1>Chats</h1>
-        {!chats && <Loading />}
-        {chats?.length === 0 && (
-          <>
-            <FriendRequests />
-            <NoFriends />
-          </>
-        )}
-        {chats && chats.length > 0 && (
-          <>
-            <Friends chats={chats} />
-            <div className="page-corner">
-              <RoundLink icon="plus" label="Add a friend" href={invite} />
-            </div>
-          </>
-        )}
-      </Page>
-      {adding && <AddFriendSheet username={username} />}
-    </>
+    <main className="page">
+      <h1>Chats</h1>
+      {!chats && <Loading />}
+      {chats?.length === 0 && (
+        <>
+          <FriendRequests />
+          <NoFriends />
+        </>
+      )}
+      {chats && chats.length > 0 && <Friends chats={chats} />}
+      <div className="page-corner">
+        {chats && chats.length > 0 && <RoundLink icon="plus" label="Add a friend" href={invite} />}
+        <a className="profile-link" aria-label="Profile" href={pathTo({ name: 'profile' })}>
+          <FriendFace person={me} size={44} />
+        </a>
+      </div>
+    </main>
   )
 }

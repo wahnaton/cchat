@@ -17,9 +17,19 @@ export const Sheet = ({ title, onClose, children }: Props) => {
   }, [])
 
   return (
-    <dialog ref={dialog} className="sheet glass" aria-labelledby={titleId} onClose={onClose}>
-      <RoundButton icon="close" label="Close" look="flat" onClick={onClose} />
-      <h2 id={titleId}>{title}</h2>
+    <dialog
+      ref={dialog}
+      className="sheet glass"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={({ clientY, currentTarget }) => {
+        if (clientY && clientY < currentTarget.getBoundingClientRect().top) onClose()
+      }}
+    >
+      <div className="sheet-bar">
+        <RoundButton icon="close" label="Close" look="flat" onClick={onClose} />
+        <h2 id={titleId}>{title}</h2>
+      </div>
       {children}
     </dialog>
   )

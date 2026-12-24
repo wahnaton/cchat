@@ -5,7 +5,7 @@ export type Route =
   | { name: 'chats' }
   | { name: 'invite' }
   | { name: 'chat'; id: number }
-  | { name: 'toilets' }
+  | { name: 'profile' }
   | { name: 'toilet'; place: Place }
   | { name: 'accept'; code: string }
 
@@ -17,8 +17,8 @@ export const pathTo = (route: Route) => {
       return '#/invite'
     case 'chat':
       return `#/chats/${String(route.id)}`
-    case 'toilets':
-      return '#/toilets'
+    case 'profile':
+      return '#/profile'
     case 'toilet':
       return `#/toilets/${route.place}`
     case 'accept':
@@ -28,10 +28,9 @@ export const pathTo = (route: Route) => {
 
 export const parseRoute = (hash: string): Route => {
   const [, section, detail] = hash.split('/')
-  if (section === 'toilets') {
-    return detail === 'home' || detail === 'work'
-      ? { name: 'toilet', place: detail }
-      : { name: 'toilets' }
+  if (section === 'profile') return { name: 'profile' }
+  if (section === 'toilets' && (detail === 'home' || detail === 'work')) {
+    return { name: 'toilet', place: detail }
   }
   if (section === 'invite') {
     return detail && /^\w+$/.test(detail) ? { name: 'accept', code: detail } : { name: 'invite' }

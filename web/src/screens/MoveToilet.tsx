@@ -7,7 +7,7 @@ import './MoveToilet.css'
 import { PlaceToilet } from './PlaceToilet.tsx'
 
 const close = () => {
-  replaceRoute({ name: 'toilets' })
+  replaceRoute({ name: 'profile' })
 }
 
 const Hint = ({ toilet }: { toilet: Toilet }) => {

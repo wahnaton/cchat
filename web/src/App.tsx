@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
 import { AcceptInvite } from './screens/AcceptInvite.tsx'
+import { AddFriendSheet } from './screens/AddFriendSheet.tsx'
 import { Chat } from './screens/Chat.tsx'
 import { Chats } from './screens/Chats.tsx'
 import { LocationOff } from './screens/LocationOff.tsx'
 import { MoveToilet } from './screens/MoveToilet.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
 import { PickUsername } from './screens/PickUsername.tsx'
+import { ProfileSheet } from './screens/ProfileSheet.tsx'
 import { SignIn } from './screens/SignIn.tsx'
-import { Toilets } from './screens/Toilets.tsx'
 import type { Me } from './state/api.ts'
 import { useRoute } from './state/route.ts'
 import { startSession } from './state/session.ts'
@@ -27,13 +28,20 @@ const SignedIn = ({ me }: { me: Me }) => {
   switch (route.name) {
     case 'chat':
       return <Chat key={route.id} id={route.id} me={me.id} />
-    case 'toilets':
-      return <Toilets toilets={me.toilets} />
     case 'toilet':
       return <MoveToilet key={route.place} place={route.place} toilets={me.toilets} />
     case 'chats':
     case 'invite':
-      return <Chats adding={route.name === 'invite'} username={me.username} />
+    case 'profile':
+      return (
+        <>
+          <Chats me={me.id} />
+          {route.name === 'invite' && <AddFriendSheet username={me.username} />}
+          {route.name === 'profile' && (
+            <ProfileSheet id={me.id} name={me.name} username={me.username} toilets={me.toilets} />
+          )}
+        </>
+      )
   }
 }
 
