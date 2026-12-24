@@ -1,34 +1,43 @@
-import { createServer as createHttpServer, request as httpRequest } from 'node:http'
-import { createServer as createViteServer } from 'vite'
+import { createServer as createHttpServer, request as httpRequest, type Server } from 'node:http'
+import { createServer as createViteServer, type ViteDevServer } from 'vite'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 
-let backend
-let vite
-let url
+let backend: Server
+let vite: ViteDevServer | undefined
+let url: string
+
+const portOf = (server: Pick<Server, 'address'> | null) => {
+  const address = server?.address()
+  if (!address || typeof address === 'string') throw new Error('Server has no port')
+  return String(address.port)
+}
 
 beforeAll(async () => {
-  backend = createHttpServer((request, response) => response.end(`backend ${request.url}`))
+  backend = createHttpServer((request, response) => response.end(`backend ${request.url ?? ''}`))
   backend.on('upgrade', (request, socket) =>
     socket.end('HTTP/1.1 418 Backend\r\nConnection: close\r\n\r\n'),
   )
-  await new Promise((resolve) => backend.listen(0, '127.0.0.1', resolve))
-  vi.stubEnv('SERVER_URL', `http://127.0.0.1:${backend.address().port}`)
+  await new Promise<void>((resolve) => {
+    backend.listen(0, '127.0.0.1', resolve)
+  })
+  vi.stubEnv('SERVER_URL', `http://127.0.0.1:${portOf(backend)}`)
   vite = await createViteServer({
-    configFile: './vite.config.js',
+    configFile: './vite.config.ts',
     logLevel: 'silent',
     server: { host: '127.0.0.1', port: 0, hmr: false },
   })
   await vite.listen()
-  url = `http://127.0.0.1:${vite.httpServer.address().port}`
+  url = `http://127.0.0.1:${portOf(vite.httpServer)}`
 })
 
 afterAll(async () => {
   await vite?.close()
-  backend?.close()
+  backend.close()
   vi.unstubAllEnvs()
 })
 
-const get = async (path) => (await fetch(url + path, { headers: { accept: 'text/html' } })).text()
+const get = async (path: string) =>
+  (await fetch(url + path, { headers: { accept: 'text/html' } })).text()
 
 test.each(['/me', '/chats', '/chats/1/messages', '/toilets/home', '/chats?after=1'])(
   'sends %s to the backend',
@@ -51,7 +60,9 @@ test('passes the events WebSocket to the backend', async () => {
         'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',
       },
     })
-      .on('response', (response) => resolve(response.statusCode))
+      .on('response', (response) => {
+        resolve(response.statusCode)
+      })
       .on('error', reject)
       .end()
   })
