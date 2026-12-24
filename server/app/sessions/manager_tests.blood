@@ -1,8 +1,8 @@
 namespace cchat
 
 priv fn sign_in_until(open_until: i64, now: i64) needs { artery.D1Control } {
-    let columns: Vec<str> = ["user_id", "name", "open_until", "now"]
-    artery.D1Control.answer(FIND_SESSION, [artery.Row { columns, values: [int(1), text("Ada"), int(open_until), int(now)] }])
+    let columns: Vec<str> = ["user_id", "name", "username", "open_until", "now"]
+    artery.D1Control.answer(FIND_SESSION, [artery.Row { columns, values: [int(1), text("Ada"), text("ada"), int(open_until), int(now)] }])
 }
 
 priv fn signed_in(method: str, path: str, body: str) -> artery.Request {

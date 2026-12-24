@@ -1,0 +1,14 @@
+namespace cchat.rules
+
+const SHORTEST_USERNAME: u64 = 3
+const LONGEST_USERNAME: u64 = 20
+
+pub fn is_username(name: str) -> bool {
+    if name.len() < SHORTEST_USERNAME || name.len() > LONGEST_USERNAME { return false }
+    for byte in std.bytes.of_str(name) {
+        let is_letter = byte >= 'a' && byte <= 'z'
+        let is_digit = byte >= '0' && byte <= '9'
+        if !is_letter && !is_digit && byte != '_' { return false }
+    }
+    true
+}

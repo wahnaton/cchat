@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { signIn } from '../state/store.ts'
 import { WideButton } from '../ui/buttons.tsx'
+import '../ui/Field.css'
 import { Plate } from '../ui/Plate.tsx'
 import './SignIn.css'
 
@@ -18,7 +19,7 @@ export const SignIn = () => {
         }}
       >
         <input
-          className="glass"
+          className="field glass"
           aria-label="Your name"
           placeholder="Your name"
           autoComplete="name"

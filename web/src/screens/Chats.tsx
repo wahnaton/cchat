@@ -11,7 +11,8 @@ import { Page } from '../ui/Page.tsx'
 import { Plate } from '../ui/Plate.tsx'
 import { Say } from '../ui/Say.tsx'
 import './Chats.css'
-import { InviteSheet } from './InviteSheet.tsx'
+import { AddFriendSheet } from './AddFriendSheet.tsx'
+import { FriendRequests } from './FriendRequests.tsx'
 
 const STATUS: Record<Lock, string> = {
   open: 'Open',
@@ -25,10 +26,10 @@ const invite = pathTo({ name: 'invite' })
 const NoFriends = () => (
   <div className="no-friends">
     <Say plate={<Plate icon="people" size={160} />} title="No Friends Yet">
-      Send someone your invite link.
+      Search for a username or send your invite link.
     </Say>
     <a className="wide-button primary" href={invite}>
-      Invite a Friend
+      Add a Friend
     </a>
   </div>
 )
@@ -41,6 +42,7 @@ const Friends = ({ chats }: { chats: Chat[] }) => {
         <Icon name={lock === 'open' ? 'unlocked' : 'lock'} size={14} />
         {STATUS[lock]}
       </p>
+      <FriendRequests />
       <ul className="card">
         {chats.map(({ id, friend, unread }) => (
           <li key={id}>
@@ -60,24 +62,29 @@ const Friends = ({ chats }: { chats: Chat[] }) => {
   )
 }
 
-export const Chats = ({ inviting }: { inviting: boolean }) => {
+export const Chats = ({ adding, username }: { adding: boolean; username: string }) => {
   const chats = useStore((state) => state.chats)
   return (
     <>
       <Page tab="chats">
         <h1>Chats</h1>
         {!chats && <Loading />}
-        {chats?.length === 0 && <NoFriends />}
+        {chats?.length === 0 && (
+          <>
+            <FriendRequests />
+            <NoFriends />
+          </>
+        )}
         {chats && chats.length > 0 && (
           <>
             <Friends chats={chats} />
             <div className="page-corner">
-              <RoundLink icon="plus" label="Invite a friend" href={invite} />
+              <RoundLink icon="plus" label="Add a friend" href={invite} />
             </div>
           </>
         )}
       </Page>
-      {inviting && <InviteSheet />}
+      {adding && <AddFriendSheet username={username} />}
     </>
   )
 }

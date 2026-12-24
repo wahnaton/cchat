@@ -1,6 +1,6 @@
 namespace cchat
 
-const READER: Session = Session { token: "token", user: 1, name: "Ada", open_until: 101, now: 100 }
+const READER: Session = Session { token: "token", user: 1, name: "Ada", username: .Some("ada"), open_until: 101, now: 100 }
 
 priv fn page_of(ids: Vec<i64>) -> Vec<Message> {
     [Message { id, sender: 2, kind: "text", content: "hi", sent_at: 0 } for id in ids]

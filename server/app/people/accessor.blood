@@ -1,0 +1,65 @@
+namespace cchat
+
+const PERSON: str = """
+    SELECT u.id, u.name, u.username, CASE
+        WHEN EXISTS (
+            SELECT 1 FROM friendships WHERE user_a = min(u.id, ?1) AND user_b = max(u.id, ?1)
+        ) THEN 'friends'
+        WHEN EXISTS (SELECT 1 FROM friend_requests WHERE to_user = ?1 AND from_user = u.id) THEN 'received'
+        WHEN EXISTS (SELECT 1 FROM friend_requests WHERE to_user = u.id AND from_user = ?1) THEN 'sent'
+        ELSE 'none'
+    END AS friendship
+    FROM users u
+    """
+
+const AFTER_Z: str = "{"
+
+priv fn save_username(user: i64, username: str) -> bool needs { Db } fails { Problem } {
+    let saved = first_row(
+        "UPDATE OR IGNORE users SET username = ? WHERE id = ? RETURNING id",
+        [text(username), int(user)],
+    )?
+    saved is .Some(_)
+}
+
+priv fn load_people(user: i64, prefix: str, limit: i64) -> Vec<Person> needs { Db } fails { Problem } {
+    let found = rows(
+        "$PERSON WHERE u.username >= ?2 AND u.username < ?3 AND u.id <> ?1 ORDER BY u.username LIMIT ?4",
+        [int(user), text(prefix), text("$prefix$AFTER_Z"), int(limit)],
+    )?
+    [read_person(row) for row in found]
+}
+
+priv fn load_person(user: i64, id: i64) -> Option<Person> needs { Db } fails { Problem } {
+    let found = first_row("$PERSON WHERE u.id = ?2 AND u.username IS NOT NULL", [int(user), int(id)])?
+    if found is .Some(row) { .Some(read_person(row)) } else { .None }
+}
+
+priv fn load_requests(user: i64) -> Vec<Person> needs { Db } fails { Problem } {
+    let found = rows(
+        """
+        SELECT u.id, u.name, u.username, 'received' AS friendship
+        FROM friend_requests r JOIN users u ON u.id = r.from_user
+        WHERE r.to_user = ? ORDER BY u.name
+        """,
+        [int(user)],
+    )?
+    [read_person(row) for row in found]
+}
+
+priv fn insert_request(from: i64, to: i64) needs { Db } fails { Problem } {
+    run("INSERT INTO friend_requests (to_user, from_user) VALUES (?, ?) ON CONFLICT DO NOTHING", [int(to), int(from)])?
+}
+
+priv fn delete_request(from: i64, to: i64) needs { Db } fails { Problem } {
+    run("DELETE FROM friend_requests WHERE to_user = ? AND from_user = ?", [int(to), int(from)])?
+}
+
+priv fn read_person(row: artery.Row) -> Person {
+    Person {
+        id: row.int("id"),
+        name: row.text("name"),
+        username: row.text("username"),
+        friendship: row.text("friendship"),
+    }
+}

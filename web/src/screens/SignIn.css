@@ -27,15 +27,3 @@
   width: 100%;
   gap: 12px;
 }
-
-.sign-in input {
-  height: 54px;
-  padding: 0 24px;
-  border-radius: 27px;
-  text-align: center;
-}
-
-.sign-in input::placeholder {
-  color: var(--secondary);
-  opacity: 1;
-}

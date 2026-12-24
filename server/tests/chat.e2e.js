@@ -184,3 +184,66 @@ test("older messages load in order, before a given one", async () => {
 	await bob.call("GET", `${path}?before=${sent[2].id}`);
 	assert.equal((await bob.call("GET", "/chats")).body[0].unread, 0);
 });
+
+async function named(name) {
+	const username = `${name}_${crypto.randomUUID().slice(0, 8)}`;
+	const user = await signIn(`${name} ${username}`);
+	assert.equal((await user.call("PUT", "/me/username", { username })).status, 200);
+	return { ...user, username };
+}
+
+test("a username belongs to one person and survives signing in again", async () => {
+	const ada = await named("ada");
+	const bob = await signIn(`Bob ${crypto.randomUUID()}`);
+	assert.equal((await bob.call("GET", "/me")).body.username, null);
+	const { username } = ada;
+	assert.equal((await bob.call("PUT", "/me/username", { username })).status, 409);
+	assert.equal((await bob.call("PUT", "/me/username", { username: "Not OK" })).status, 400);
+	assert.equal((await bob.call("GET", "/me")).body.username, null);
+	assert.equal((await (await signIn(ada.name)).call("GET", "/me")).body.username, username);
+});
+
+test("a found person becomes a friend only after saying yes", async () => {
+	const [ada, bob] = await Promise.all([named("ada"), named("bob")]);
+	const find = async (user, username) =>
+		(await user.call("GET", `/people?username=${username}`)).body.map((p) => [p.id, p.friendship]);
+	const requests = async (user) =>
+		(await user.call("GET", "/friend-requests")).body.map((p) => p.id);
+	const chats = async (user) => (await user.call("GET", "/chats")).body.map((c) => c.friend);
+
+	assert.deepEqual(await find(ada, bob.username.slice(0, -1)), [[bob.id, "none"]]);
+	assert.deepEqual(await find(ada, ada.username), []);
+
+	const bobs = await listen(bob);
+	const ask = (user, { id }) => user.call("POST", "/friend-requests", { id });
+	assert.equal((await ask(ada, bob)).body.friendship, "sent");
+	assert.equal(JSON.parse(await bobs.next()).kind, "friends");
+	bobs.close();
+	assert.equal((await ask(ada, bob)).body.friendship, "sent");
+	assert.deepEqual(await find(ada, bob.username), [[bob.id, "sent"]]);
+	assert.deepEqual(await find(bob, ada.username), [[ada.id, "received"]]);
+	assert.deepEqual([await requests(ada), await requests(bob)], [[], [ada.id]]);
+	assert.deepEqual([await chats(ada), await chats(bob)], [[], []]);
+
+	assert.equal((await ada.call("DELETE", `/friend-requests/${bob.id}`)).status, 200);
+	assert.deepEqual(await requests(bob), [ada.id]);
+	await bob.call("DELETE", `/friend-requests/${ada.id}`);
+	assert.deepEqual(await requests(bob), []);
+	assert.deepEqual(await chats(bob), []);
+
+	await ask(ada, bob);
+	assert.equal((await ask(bob, ada)).body.friendship, "friends");
+	assert.deepEqual([await chats(ada), await chats(bob)], [[bob.name], [ada.name]]);
+	assert.deepEqual(await requests(bob), []);
+	assert.deepEqual(await find(ada, bob.username), [[bob.id, "friends"]]);
+	assert.equal((await ask(ada, ada)).status, 400);
+	assert.equal((await ask(ada, { id: 999999999 })).status, 404);
+});
+
+test("an invite link settles a waiting request", async () => {
+	const [ada, bob] = await Promise.all([named("ada"), named("bob")]);
+	await ada.call("POST", "/friend-requests", { id: bob.id });
+	const { code } = (await ada.call("POST", "/invites")).body;
+	await bob.call("POST", "/friendships", { code });
+	assert.deepEqual((await bob.call("GET", "/friend-requests")).body, []);
+});

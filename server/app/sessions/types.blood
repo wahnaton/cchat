@@ -12,6 +12,7 @@ struct Session {
     token: str
     user: i64
     name: str
+    username: Option<str>
     open_until: i64
     now: i64
 }

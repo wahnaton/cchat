@@ -7,12 +7,13 @@ export interface Waiting {
 interface Listener {
   onOpen: () => void
   onWaiting: (waiting: Waiting) => void
+  onFriends: () => void
 }
 
 const FIRST_RETRY_MS = 1000
 const LONGEST_RETRY_MS = 30_000
 
-export const listenForMessages = ({ onOpen, onWaiting }: Listener) => {
+export const listenForMessages = ({ onOpen, onWaiting, onFriends }: Listener) => {
   let socket: WebSocket
   let retry: ReturnType<typeof setTimeout> | undefined
   let delay = FIRST_RETRY_MS
@@ -25,7 +26,9 @@ export const listenForMessages = ({ onOpen, onWaiting }: Listener) => {
       onOpen()
     }
     socket.onmessage = (event: MessageEvent<string>) => {
-      onWaiting(JSON.parse(event.data) as Waiting)
+      const update = JSON.parse(event.data) as Waiting & { kind: string }
+      if (update.kind === 'friends') onFriends()
+      else onWaiting(update)
     }
     socket.onclose = () => {
       if (stopped) return

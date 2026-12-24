@@ -1,0 +1,9 @@
+.requests-title {
+  margin: 22px 0 0 4px;
+  color: var(--title);
+  font: 600 20px/25px var(--serif);
+}
+
+.page .requests-title + .card {
+  margin-top: 8px;
+}

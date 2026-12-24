@@ -11,6 +11,8 @@ const apiPaths = [
   '/toilets',
   '/location-checks',
   '/invites',
+  '/people',
+  '/friend-requests',
   '/friendships',
   '/chats',
 ]

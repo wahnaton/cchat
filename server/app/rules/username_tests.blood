@@ -1,0 +1,8 @@
+namespace cchat.rules
+
+test "a username is 3 to 20 lowercase letters, numbers or underscores" {
+    for name in ["ada", "ada_99", "abcdefghijklmnopqrst"] { assert is_username(name) }
+    for name in ["", "ad", "abcdefghijklmnopqrstu", "Ada", "a da", "ada%", "adá", "ada{"] {
+        assert !is_username(name)
+    }
+}

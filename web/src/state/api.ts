@@ -17,7 +17,15 @@ export interface Toilet extends Spot {
 export interface Me {
   id: number
   name: string
+  username: string | null
   toilets: Toilet[]
+}
+
+export interface Person {
+  id: number
+  name: string
+  username: string
+  friendship: 'none' | 'sent' | 'received' | 'friends'
 }
 
 export interface Chat {
@@ -85,6 +93,19 @@ const call = async (method: string, path: string, body?: object): Promise<unknow
 export const signIn = (name: string) => call('POST', '/sessions', { name })
 
 export const fetchMe = async () => (await call('GET', '/me')) as Me
+
+export const saveUsername = async (username: string) =>
+  (await call('PUT', '/me/username', { username })) as { username: string }
+
+export const findPeople = async (username: string) =>
+  (await call('GET', `/people?username=${encodeURIComponent(username)}`)) as Person[]
+
+export const fetchRequests = async () => (await call('GET', '/friend-requests')) as Person[]
+
+export const requestFriend = async (id: number) =>
+  (await call('POST', '/friend-requests', { id })) as Person
+
+export const declineFriend = (id: number) => call('DELETE', `/friend-requests/${String(id)}`)
 
 export const saveToilet = async (place: Place, { lat, lon }: Spot) =>
   (await call('PUT', `/toilets/${place}`, { lat, lon })) as Toilet

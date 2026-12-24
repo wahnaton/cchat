@@ -1,0 +1,5 @@
+.found {
+  max-height: 240px;
+  margin-top: 12px;
+  overflow-y: auto;
+}

@@ -11,6 +11,21 @@ pub service App {
     @artery.get("/me")
     fn me(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
 
+    @artery.put("/me/username")
+    fn save_username(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Username) -> artery.Response fails { Problem }
+
+    @artery.get("/people")
+    fn people(@artery.from(cookie) sid: Option<str>, @artery.from(query) username: str) -> artery.Response fails { Problem }
+
+    @artery.get("/friend-requests")
+    fn friend_requests(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+
+    @artery.post("/friend-requests")
+    fn request_friend(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: PersonId) -> artery.Response fails { Problem }
+
+    @artery.delete("/friend-requests/{id}")
+    fn decline_friend(@artery.from(cookie) sid: Option<str>, id: i64) -> artery.Response fails { Problem }
+
     @artery.put("/toilets/{place}")
     fn save_toilet(@artery.from(cookie) sid: Option<str>, place: str, @artery.from(json) body: Pin) -> artery.Response fails { Problem }
 
@@ -50,6 +65,29 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     }
 
     fn me(sid: Option<str>) -> artery.Response fails { Problem } { reply(200, show_me(find_session(sid)?)?) }
+
+    fn save_username(sid: Option<str>, body: Username) -> artery.Response fails { Problem } {
+        reply(200, choose_username(find_session(sid)?, body)?)
+    }
+
+    fn people(sid: Option<str>, username: str) -> artery.Response fails { Problem } {
+        reply(200, search_people(find_session(sid)?, username)?)
+    }
+
+    fn friend_requests(sid: Option<str>) -> artery.Response fails { Problem } {
+        reply(200, load_requests(find_session(sid)?.user)?)
+    }
+
+    fn request_friend(sid: Option<str>, body: PersonId) -> artery.Response fails { Problem } {
+        let requested = request_friend_now(find_session(sid)?, body.id)?
+        let res = reply(201, requested.person)
+        res.log = requested.missed
+        res
+    }
+
+    fn decline_friend(sid: Option<str>, id: i64) -> artery.Response fails { Problem } {
+        reply(200, decline_request(find_session(sid)?, id)?)
+    }
 
     fn save_toilet(sid: Option<str>, place: str, body: Pin) -> artery.Response fails { Problem } {
         reply(200, put_toilet(find_session(sid)?, place, body)?)
