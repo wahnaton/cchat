@@ -45,7 +45,7 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     fn sign_in(body: SignIn) -> artery.Response fails { Problem } {
         let signed_in = start_session(body)?
         let res = reply(201, signed_in.user)
-        res.headers.set("set-cookie", "sid=${signed_in.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=$SESSION_SECONDS")
+        res.headers.set("set-cookie", "sid=${signed_in.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=$SESSION_SECONDS")
         res
     }
 

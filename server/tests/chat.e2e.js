@@ -66,6 +66,17 @@ async function friends() {
 	return { ada, bob, code, chat: body.chat, run };
 }
 
+test("the sign-in cookie is only for HTTPS and hidden from scripts", async () => {
+	const res = await fetch(`${base}/sessions`, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ name: `Ada ${crypto.randomUUID()}` }),
+	});
+	const attributes = res.headers.get("set-cookie").split("; ");
+	assert.ok(attributes.includes("Secure"));
+	assert.ok(attributes.includes("HttpOnly"));
+});
+
 test("a message waits, locked, until its reader is at a toilet", async () => {
 	const { ada, bob, chat, run } = await friends();
 	const path = `/chats/${chat}/messages`;

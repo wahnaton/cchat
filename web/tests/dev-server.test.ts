@@ -13,7 +13,10 @@ const portOf = (server: Pick<Server, 'address'> | null) => {
 }
 
 beforeAll(async () => {
-  backend = createHttpServer((request, response) => response.end(`backend ${request.url ?? ''}`))
+  backend = createHttpServer((request, response) => {
+    response.setHeader('set-cookie', 'sid=token; HttpOnly; Secure; Path=/')
+    response.end(`backend ${request.url ?? ''}`)
+  })
   backend.on('upgrade', (request, socket) =>
     socket.end('HTTP/1.1 418 Backend\r\nConnection: close\r\n\r\n'),
   )
@@ -48,6 +51,11 @@ test.each(['/me', '/chats', '/chats/1/messages', '/toilets/home', '/chats?after=
 
 test.each(['/', '/menu', '/chatsworth'])('serves %s from the web app', async (path) => {
   expect(await get(path)).toContain('<title>CrapChat: The “Number 2” app</title>')
+})
+
+test('lets browsers keep the sign-in cookie over plain HTTP', async () => {
+  const response = await fetch(`${url}/me`)
+  expect(response.headers.get('set-cookie')).toBe('sid=token; HttpOnly; Path=/')
 })
 
 test('leaves the pretend location out of the normal app', async () => {

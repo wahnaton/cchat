@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type ProxyOptions } from 'vite'
 import { demoLocation } from './demo/plugin.ts'
 import { seedDemo } from './demo/seed.ts'
 
@@ -15,9 +15,20 @@ const apiPaths = [
   '/chats',
 ]
 
+const allowCookiesOverHttp: ProxyOptions['configure'] = (proxy) => {
+  proxy.on('proxyRes', ({ headers }) => {
+    const cookies = headers['set-cookie']
+    if (cookies) headers['set-cookie'] = cookies.map((cookie) => cookie.replace(/; *Secure/i, ''))
+  })
+}
+
 export default defineConfig(async ({ command, mode }) => {
   const demo = command === 'serve' && mode === 'demo'
-  const target = { target: server, ...(demo && { headers: { cookie: await seedDemo(server) } }) }
+  const target = {
+    target: server,
+    configure: allowCookiesOverHttp,
+    ...(demo && { headers: { cookie: await seedDemo(server) } }),
+  }
   return {
     plugins: [react(), demo && demoLocation],
     server: {
