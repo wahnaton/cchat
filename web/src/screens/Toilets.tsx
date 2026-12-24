@@ -47,6 +47,7 @@ const ToiletRow = ({ place, changed_at }: Toilet) => {
 export const Toilets = ({ toilets }: { toilets: Toilet[] }) => (
   <Page tab="toilets">
     <h1>Toilets</h1>
+    <p className="page-status">The “Number 2” app</p>
     <ul className="card">
       {toilets
         .toSorted((a, b) => a.place.localeCompare(b.place))
