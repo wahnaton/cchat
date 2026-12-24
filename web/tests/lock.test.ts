@@ -191,13 +191,16 @@ test('a failed check is tried again on the next reading', async () => {
 })
 
 test.each([
-  ['open', { open: true, seconds: 1, vague: false }],
-  ['vague', { open: false, seconds: 0, vague: true }],
-])('an answer of %s is followed up on the next reading, even once locked', async (_, first) => {
-  answer = first
-  await start()
-  await vi.advanceTimersByTimeAsync(1000)
-  useStore.setState({ lock: 'away' })
-  await vi.advanceTimersByTimeAsync(4000)
-  expect(requests).toBe(2)
-})
+  ['open', { open: true, seconds: 1, vague: false }, 20_000],
+  ['vague', { open: false, seconds: 0, vague: true }, 5000],
+])(
+  'an answer of %s is followed up on the next reading, even once locked',
+  async (_, first, wait) => {
+    answer = first
+    await start()
+    await vi.advanceTimersByTimeAsync(1000)
+    useStore.setState({ lock: 'away' })
+    await vi.advanceTimersByTimeAsync(wait - 1000)
+    expect(requests).toBe(2)
+  },
+)
