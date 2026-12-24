@@ -1,0 +1,35 @@
+name: Server
+
+on:
+  pull_request:
+    paths: [server/**, .github/workflows/server.yml]
+  push:
+    branches: [main]
+    paths: [server/**, .github/workflows/server.yml]
+
+concurrency:
+  group: server-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install Blood
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/v0.0.21/tools/install/install.sh | sh -s -- --version 0.0.21
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npm run build

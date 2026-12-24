@@ -1,0 +1,73 @@
+import { checkLocation, type LockCheck } from './api.ts'
+import { readLocation } from './location.ts'
+import { report, setLock, useStore } from './store.ts'
+
+const CHECK_EVERY_MS = 5000
+const CHECK_EVERY_MS_WHILE_OPEN = 20_000
+
+let expiry: ReturnType<typeof setTimeout> | undefined
+
+const apply = ({ open, seconds, vague }: LockCheck) => {
+  clearTimeout(expiry)
+  if (!open) {
+    setLock(vague ? 'vague' : 'away')
+    return
+  }
+  setLock('open')
+  expiry = setTimeout(() => {
+    setLock('away')
+  }, seconds * 1000)
+}
+
+const check = async (isStopped: () => boolean) => {
+  const reading = await readLocation()
+  if (isStopped()) return
+  if (reading === 'refused') {
+    clearTimeout(expiry)
+    setLock('refused')
+    return
+  }
+  if (reading === 'unavailable') {
+    if (useStore.getState().lock !== 'open') setLock('vague')
+    return
+  }
+  useStore.setState({ position: { lat: reading.lat, lon: reading.lon } })
+  try {
+    const result = await checkLocation(reading)
+    if (!isStopped()) apply(result)
+  } catch (error) {
+    report(error)
+  }
+}
+
+export const keepCheckingLocation = () => {
+  let stopped = false
+  let next: ReturnType<typeof setTimeout> | undefined
+  let checking = false
+
+  const run = async () => {
+    clearTimeout(next)
+    if (checking || document.visibilityState === 'hidden') return
+    checking = true
+    await check(() => stopped)
+    checking = false
+    if (stopped) return
+    const isOpen = useStore.getState().lock === 'open'
+    next = setTimeout(() => void run(), isOpen ? CHECK_EVERY_MS_WHILE_OPEN : CHECK_EVERY_MS)
+  }
+  const wake = () => void run()
+
+  document.addEventListener('visibilitychange', wake)
+  const stopWatchingToilets = useStore.subscribe((state, previous) => {
+    if (state.me !== previous.me) wake()
+  })
+  wake()
+
+  return () => {
+    stopped = true
+    clearTimeout(next)
+    clearTimeout(expiry)
+    document.removeEventListener('visibilitychange', wake)
+    stopWatchingToilets()
+  }
+}
