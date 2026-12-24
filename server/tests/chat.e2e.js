@@ -135,7 +135,10 @@ test("strangers can't read or write a chat, and invites are checked", async () =
 	assert.equal((await eve.call("POST", "/friendships", { code: "nope" })).status, 404);
 	assert.equal((await ada.call("POST", "/friendships", { code })).status, 400);
 	assert.equal((await bob.call("POST", "/friendships", { code })).body.chat, chat);
-	assert.equal((await bob.call("GET", "/chats")).body.length, 1);
+	assert.deepEqual(
+		(await bob.call("GET", "/chats")).body.map((c) => [c.id, c.unread]),
+		[[chat, 0]],
+	);
 	assert.equal((await fetch(`${base}/chats`)).status, 401);
 });
 
