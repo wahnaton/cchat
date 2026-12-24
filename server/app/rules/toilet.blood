@@ -4,9 +4,10 @@ const DAY_SECONDS: i64 = 24 * 60 * 60
 const YEAR_SECONDS: i64 = 365 * DAY_SECONDS
 
 @derive(Copy, Eq)
-pub enum Move { Fix, Yearly, Refused }
+pub enum Move { Stay, Fix, Yearly, Refused }
 
-pub fn toilet_move(changed_at: i64, now: i64) -> Move {
+pub fn toilet_move(from: Spot, to: Spot, changed_at: i64, now: i64) -> Move {
+    if from.lat == to.lat && from.lon == to.lon { return .Stay }
     let age = now - changed_at
     if age < DAY_SECONDS { .Fix } else if age >= YEAR_SECONDS { .Yearly } else { .Refused }
 }

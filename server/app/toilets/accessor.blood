@@ -1,20 +1,24 @@
 namespace cchat
 
 const FIND_TOILETS: str = "SELECT place, lat, lon, changed_at FROM toilets WHERE user_id = ? ORDER BY place"
+const FIND_TOILET: str = "SELECT place, lat, lon, changed_at FROM toilets WHERE user_id = ? AND place = ?"
 
 priv fn load_toilets(user: i64) -> Vec<Toilet> needs { Db } fails { Problem } {
-    let found = rows(FIND_TOILETS, [int(user)])?
-    [Toilet {
-        place: t.text("place"),
-        lat: read_real(t, "lat"),
-        lon: read_real(t, "lon"),
-        changed_at: t.int("changed_at"),
-    } for t in found]
+    [read_toilet(row) for row in rows(FIND_TOILETS, [int(user)])?]
 }
 
-priv fn toilet_changed_at(user: i64, place: str) -> Option<i64> needs { Db } fails { Problem } {
-    let saved = first_row("SELECT changed_at FROM toilets WHERE user_id = ? AND place = ?", [int(user), text(place)])?
-    if saved is .Some(row) { .Some(row.int("changed_at")) } else { .None }
+priv fn find_toilet(user: i64, place: str) -> Option<Toilet> needs { Db } fails { Problem } {
+    let saved = first_row(FIND_TOILET, [int(user), text(place)])?
+    if saved is .Some(row) { .Some(read_toilet(row)) } else { .None }
+}
+
+priv fn read_toilet(row: artery.Row) -> Toilet {
+    Toilet {
+        place: row.text("place"),
+        lat: read_real(row, "lat"),
+        lon: read_real(row, "lon"),
+        changed_at: row.int("changed_at"),
+    }
 }
 
 priv fn save_toilet(user: i64, toilet: Toilet) needs { Db } fails { Problem } {
