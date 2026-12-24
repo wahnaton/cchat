@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import * as api from './api.ts'
+import { moveToTop } from './chats.ts'
 import { type Conversation, joinNewest, joinSent } from './conversation.ts'
 import type { Waiting } from './socket.ts'
 
@@ -70,12 +71,25 @@ export const signIn = async (name: string) => {
   }
 }
 
+let latestLoad: symbol | undefined
+
 export const loadChats = async () => {
+  const load = Symbol('load')
+  latestLoad = load
   try {
-    set({ chats: await api.fetchChats() })
+    const chats = await api.fetchChats()
+    if (latestLoad === load) set({ chats })
   } catch (error) {
     report(error)
+  } finally {
+    if (latestLoad === load) latestLoad = undefined
   }
+}
+
+const raiseChat = async (chat: number, unread?: number) => {
+  const chats = moveToTop(get().chats ?? [], chat, unread)
+  if (chats) set({ chats })
+  if (!chats || latestLoad) await loadChats()
 }
 
 const setUnread = (chat: number, unread: number) => {
@@ -140,6 +154,7 @@ export const send = async (chat: number, text: string) => {
       ...current,
       messages: joinSent(current.messages, sent),
     }))
+    void raiseChat(chat)
     return true
   } catch (error) {
     report(error)
@@ -150,10 +165,11 @@ export const send = async (chat: number, text: string) => {
 export const receive = async ({ chat, from, unread }: Waiting) => {
   if (get().conversation?.chat === chat && document.visibilityState === 'visible') {
     await loadNewest()
+    await raiseChat(chat)
     return
   }
   show({ kind: 'message', from, unread })
-  await loadChats()
+  await raiseChat(chat, unread)
 }
 
 export const saveToilet = async (place: api.Place, spot: api.Spot) => {
