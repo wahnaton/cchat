@@ -1,0 +1,17 @@
+namespace cchat
+
+@derive(std.Json)
+pub struct SignIn { pub name: str }
+
+@derive(std.Json)
+struct User { id: i64, name: str }
+
+struct SignedIn { user: User, token: str }
+
+struct Session {
+    token: str
+    user: i64
+    name: str
+    open_until: i64
+    now: i64
+}

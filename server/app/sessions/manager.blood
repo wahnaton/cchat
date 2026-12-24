@@ -1,0 +1,27 @@
+namespace cchat
+
+const MAX_NAME_BYTES: u64 = 100
+const SESSION_SECONDS: i64 = 90 * 24 * 60 * 60
+
+priv fn seconds_open(s: Session) -> i64 { std.num.max(s.open_until - s.now, 0) }
+
+priv fn start_session(body: SignIn) -> SignedIn needs { Db, artery.Vars } fails { Problem } {
+    if (artery.Vars.get("DEV_SIGN_IN") ?? "") != "1" { fail problem(501, "Google sign-in isn't built yet.") }
+    let name = body.name.trim()
+    if name.is_empty() || name.len() > MAX_NAME_BYTES { fail problem(400, "A name needs 1 to 100 characters.") }
+    let user = save_dev_user(name)?
+    let token = insert_session(user.id)?
+    SignedIn { user, token }
+}
+
+priv fn find_session(sid: Option<str>) -> Session needs { Db } fails { Problem } {
+    let .Some(token) = sid else { fail problem(401, "Sign in first.") }
+    let .Some(s) = load_session(token, SESSION_SECONDS)? else { fail problem(401, "Sign in first.") }
+    s
+}
+
+priv fn find_open_session(sid: Option<str>) -> Session needs { Db } fails { Problem } {
+    let s = find_session(sid)?
+    if seconds_open(s) == 0 { fail problem(403, "You're not at your toilet.") }
+    s
+}
