@@ -5,9 +5,7 @@ const FIND_LAST_READ: str = "SELECT last_read_id FROM chat_members WHERE chat_id
 priv fn load_chats(user: i64) -> Vec<Chat> needs { Db } fails { Problem } {
     let found = rows(
         """
-        SELECT mine.chat_id, u.name AS friend,
-            (SELECT count(*) FROM messages m
-             WHERE m.chat_id = mine.chat_id AND m.id > mine.last_read_id AND m.sender_id <> mine.user_id) AS unread
+        SELECT mine.chat_id, u.name AS friend, mine.unread
         FROM chat_members mine
         JOIN chat_members theirs ON theirs.chat_id = mine.chat_id AND theirs.user_id <> mine.user_id
         JOIN users u ON u.id = theirs.user_id
@@ -37,19 +35,19 @@ priv fn save_pair_chat(a: i64, b: i64) -> i64 needs { Db } fails { Problem } {
 
 priv fn mark_read(chat: i64, user: i64, message: i64) needs { Db } fails { Problem } {
     run(
-        "UPDATE chat_members SET last_read_id = ?1 WHERE chat_id = ?2 AND user_id = ?3 AND last_read_id < ?1",
+        """
+        UPDATE chat_members SET last_read_id = ?1, unread = (
+            SELECT count(*) FROM messages WHERE chat_id = ?2 AND id > ?1 AND sender_id <> ?3
+        )
+        WHERE chat_id = ?2 AND user_id = ?3 AND last_read_id < ?1
+        """,
         [int(message), int(chat), int(user)],
     )?
 }
 
 priv fn unread_by_others(chat: i64, user: i64) -> Vec<Unread> needs { Db } fails { Problem } {
     let others = rows(
-        """
-        SELECT theirs.user_id,
-            (SELECT count(*) FROM messages m
-             WHERE m.chat_id = theirs.chat_id AND m.id > theirs.last_read_id AND m.sender_id <> theirs.user_id) AS unread
-        FROM chat_members theirs WHERE theirs.chat_id = ? AND theirs.user_id <> ?
-        """,
+        "SELECT user_id, unread FROM chat_members WHERE chat_id = ? AND user_id <> ?",
         [int(chat), int(user)],
     )?
     [Unread { user: other.int("user_id"), count: other.int("unread") } for other in others]
