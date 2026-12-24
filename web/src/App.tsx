@@ -11,6 +11,7 @@ import type { Me } from './state/api.ts'
 import { useRoute } from './state/route.ts'
 import { startSession } from './state/session.ts'
 import { useStore } from './state/store.ts'
+import { Loading } from './ui/Loading.tsx'
 import { Notice } from './ui/Notice.tsx'
 
 const SignedIn = ({ me }: { me: Me }) => {
@@ -38,6 +39,7 @@ export const App = () => {
   const me = useStore((state) => state.me)
   return (
     <div className="app">
+      {me === 'loading' && <Loading />}
       {me === 'signed-out' && <SignIn />}
       {typeof me === 'object' && <SignedIn me={me} />}
       <Notice />
