@@ -1,0 +1,4 @@
+Package {
+    name: "cchat"
+    deps: [Dep { name: "artery" }, Dep { name: "cchat.rules" }]
+}

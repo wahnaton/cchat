@@ -1,0 +1,73 @@
+namespace cchat
+
+@derive(artery.Routes)
+pub service App {
+    @artery.get("/health")
+    fn health() -> str
+
+    @artery.post("/sessions")
+    fn sign_in(@artery.from(json) body: SignIn) -> artery.Response fails { Problem }
+
+    @artery.get("/me")
+    fn me(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+
+    @artery.put("/toilets/{place}")
+    fn save_toilet(@artery.from(cookie) sid: Option<str>, place: str, @artery.from(json) body: Pin) -> artery.Response fails { Problem }
+
+    @artery.post("/location-checks")
+    fn check_location(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Location) -> artery.Response fails { Problem }
+
+    @artery.post("/invites")
+    fn invite(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+
+    @artery.post("/friendships")
+    fn add_friend(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Invite) -> artery.Response fails { Problem }
+
+    @artery.get("/chats")
+    fn chats(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+
+    @artery.get("/chats/{id}/messages")
+    fn messages(@artery.from(cookie) sid: Option<str>, id: i64, @artery.from(query) before: Option<i64>) -> artery.Response fails { Problem }
+
+    @artery.post("/chats/{id}/messages")
+    fn send(@artery.from(cookie) sid: Option<str>, id: i64, @artery.from(json) body: Draft) -> artery.Response fails { Problem }
+
+    @artery.get("/events")
+    fn events(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+}
+
+pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
+    fn health() -> str { "ok" }
+
+    fn sign_in(body: SignIn) -> artery.Response fails { Problem } { start_session(body)? }
+
+    fn me(sid: Option<str>) -> artery.Response fails { Problem } { show_me(find_session(sid)?)? }
+
+    fn save_toilet(sid: Option<str>, place: str, body: Pin) -> artery.Response fails { Problem } {
+        put_toilet(find_session(sid)?, place, body)?
+    }
+
+    fn check_location(sid: Option<str>, body: Location) -> artery.Response fails { Problem } {
+        check_location_now(find_session(sid)?, body)?
+    }
+
+    fn invite(sid: Option<str>) -> artery.Response fails { Problem } { create_invite(find_session(sid)?)? }
+
+    fn add_friend(sid: Option<str>, body: Invite) -> artery.Response fails { Problem } {
+        accept_invite(find_session(sid)?, body)?
+    }
+
+    fn chats(sid: Option<str>) -> artery.Response fails { Problem } { list_chats(find_session(sid)?)? }
+
+    fn messages(sid: Option<str>, id: i64, before: Option<i64>) -> artery.Response fails { Problem } {
+        read_messages(find_open_session(sid)?, id, before)?
+    }
+
+    fn send(sid: Option<str>, id: i64, body: Draft) -> artery.Response fails { Problem } {
+        send_message(find_open_session(sid)?, id, body)?
+    }
+
+    fn events(sid: Option<str>) -> artery.Response fails { Problem } {
+        artery.websocket(inbox_of(find_session(sid)?.user))
+    }
+}

@@ -1,0 +1,66 @@
+namespace cchat
+
+const MAX_NAME_BYTES: u64 = 100
+const SESSION_SECONDS: i64 = 90 * 24 * 60 * 60
+const FIND_SESSION: str = """
+    SELECT s.user_id, u.name, s.open_until, unixepoch() AS now
+    FROM sessions s JOIN users u ON u.id = s.user_id
+    WHERE s.token = ? AND s.created_at > unixepoch() - ?
+    """
+
+@derive(std.Json)
+pub struct SignIn { pub name: str }
+
+@derive(std.Json)
+struct User { id: i64, name: str }
+
+struct Session {
+    token: str
+    user: i64
+    name: str
+    open_until: i64
+    now: i64
+}
+
+priv fn seconds_open(s: Session) -> i64 { std.num.max(s.open_until - s.now, 0) }
+
+priv fn start_session(body: SignIn) -> artery.Response needs { Db, artery.Vars } fails { Problem } {
+    if (artery.Vars.get("DEV_SIGN_IN") ?? "") != "1" { fail problem(501, "Google sign-in isn't built yet.") }
+    let name = body.name.trim()
+    if name.is_empty() || name.len() > MAX_NAME_BYTES { fail problem(400, "A name needs 1 to 100 characters.") }
+    let user = one_row(
+        """
+        INSERT INTO users (provider, account_id, name) VALUES ('dev', ?1, ?1)
+        ON CONFLICT (provider, account_id) DO UPDATE SET name = excluded.name
+        RETURNING id, name
+        """,
+        [text(name)],
+    )?
+    let session = one_row(
+        "INSERT INTO sessions (token, user_id) VALUES (lower(hex(randomblob(32))), ?) RETURNING token",
+        [int(user.int("id"))],
+    )?
+    let res = reply(201, User { id: user.int("id"), name: user.text("name") })
+    let token = session.text("token")
+    res.headers.set("set-cookie", "sid=$token; HttpOnly; SameSite=Lax; Path=/; Max-Age=$SESSION_SECONDS")
+    res
+}
+
+priv fn find_session(sid: Option<str>) -> Session needs { Db } fails { Problem } {
+    let .Some(token) = sid else { fail problem(401, "Sign in first.") }
+    let found = first_row(FIND_SESSION, [text(token), int(SESSION_SECONDS)])?
+    let .Some(row) = found else { fail problem(401, "Sign in first.") }
+    Session {
+        token: token.clone(),
+        user: row.int("user_id"),
+        name: row.text("name"),
+        open_until: row.int("open_until"),
+        now: row.int("now"),
+    }
+}
+
+priv fn find_open_session(sid: Option<str>) -> Session needs { Db } fails { Problem } {
+    let s = find_session(sid)?
+    if seconds_open(s) == 0 { fail problem(403, "You're not at your toilet.") }
+    s
+}
