@@ -53,21 +53,12 @@ export const report = (error: unknown) => {
   else show({ kind: 'problem', text: error.message })
 }
 
-export const loadMe = async () => {
+const loadMe = async () => {
   try {
     set({ me: await api.fetchMe() })
   } catch (error) {
     report(error)
     if (get().me === 'loading') setTimeout(() => void loadMe(), RETRY_MS)
-  }
-}
-
-export const signIn = async (name: string) => {
-  try {
-    await api.signIn(name)
-    await loadMe()
-  } catch (error) {
-    report(error)
   }
 }
 
@@ -78,11 +69,22 @@ export const loadChats = async () => {
   latestLoad = load
   try {
     const chats = await api.fetchChats()
-    if (latestLoad === load) set({ chats })
+    if (latestLoad === load || !get().chats) set({ chats })
   } catch (error) {
     report(error)
   } finally {
     if (latestLoad === load) latestLoad = undefined
+  }
+}
+
+export const start = () => Promise.all([loadMe(), loadChats()])
+
+export const signIn = async (name: string) => {
+  try {
+    await api.signIn(name)
+    await start()
+  } catch (error) {
+    report(error)
   }
 }
 
