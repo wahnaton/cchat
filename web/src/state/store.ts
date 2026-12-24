@@ -91,6 +91,17 @@ export const signIn = async (name: string) => {
   }
 }
 
+export const rename = async (typed: string) => {
+  try {
+    const { name } = await api.saveName(typed)
+    set(({ me }) => (typeof me === 'object' ? { me: { ...me, name } } : {}))
+    return true
+  } catch (error) {
+    report(error)
+    return false
+  }
+}
+
 const raiseChat = async (chat: number, unread?: number) => {
   const chats = moveToTop(get().chats ?? [], chat, unread)
   if (chats) set({ chats })

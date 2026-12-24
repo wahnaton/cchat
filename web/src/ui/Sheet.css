@@ -45,3 +45,9 @@
   margin-top: 6px;
   color: var(--secondary);
 }
+
+.sheet-action {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+}

@@ -11,6 +11,9 @@ pub service App {
     @artery.get("/me")
     fn me(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
 
+    @artery.put("/me/name")
+    fn save_name(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Name) -> artery.Response fails { Problem }
+
     @artery.put("/me/username")
     fn save_username(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Username) -> artery.Response fails { Problem }
 
@@ -65,6 +68,10 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     }
 
     fn me(sid: Option<str>) -> artery.Response fails { Problem } { reply(200, show_me(find_session(sid)?)?) }
+
+    fn save_name(sid: Option<str>, body: Name) -> artery.Response fails { Problem } {
+        reply(200, choose_name(find_session(sid)?, body)?)
+    }
 
     fn save_username(sid: Option<str>, body: Username) -> artery.Response fails { Problem } {
         reply(200, choose_username(find_session(sid)?, body)?)

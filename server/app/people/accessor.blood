@@ -14,6 +14,10 @@ const PERSON: str = """
 
 const AFTER_Z: str = "{"
 
+priv fn save_name(user: i64, name: str) needs { Db } fails { Problem } {
+    run("UPDATE users SET name = ? WHERE id = ?", [text(name), int(user)])?
+}
+
 priv fn save_username(user: i64, username: str) -> bool needs { Db } fails { Problem } {
     let saved = first_row(
         "UPDATE OR IGNORE users SET username = ? WHERE id = ? RETURNING id",

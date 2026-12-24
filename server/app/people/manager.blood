@@ -1,6 +1,19 @@
 namespace cchat
 
+const MAX_NAME_BYTES: u64 = 100
 const MAX_RESULTS: i64 = 10
+
+priv fn clean_name(typed: str) -> str fails { Problem } {
+    let name = typed.trim()
+    if name.is_empty() || name.len() > MAX_NAME_BYTES { fail problem(400, "A name needs 1 to 100 characters.") }
+    name
+}
+
+priv fn choose_name(s: Session, body: Name) -> Name needs { Db } fails { Problem } {
+    let name = clean_name(body.name)?
+    save_name(s.user, name)?
+    Name { name }
+}
 
 priv fn choose_username(s: Session, body: Username) -> Username needs { Db } fails { Problem } {
     if !cchat.rules.is_username(body.username) {

@@ -109,6 +109,17 @@ const shapes = {
       />
     </>
   ),
+  pencil: (
+    <>
+      <path
+        d="M4 20l1-4.5L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
   toilet: (
     <>
       <path d="M5 2.5h5.2c.6 0 1 .4 1 1V11H4V3.5c0-.6.4-1 1-1z" fill="currentColor" />
