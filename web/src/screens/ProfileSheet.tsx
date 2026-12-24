@@ -1,5 +1,7 @@
 import type { Toilet } from '../state/api.ts'
 import { replaceRoute } from '../state/route.ts'
+import { signOut } from '../state/store.ts'
+import { WideButton } from '../ui/buttons.tsx'
 import { Plate } from '../ui/Plate.tsx'
 import { Say } from '../ui/Say.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
@@ -24,6 +26,9 @@ export const ProfileSheet = ({ id, name, username, toilets }: Props) => (
         @{username}
       </Say>
       <Toilets toilets={toilets} />
+      <WideButton look="glass" onClick={() => void signOut()}>
+        Sign Out
+      </WideButton>
     </div>
   </Sheet>
 )

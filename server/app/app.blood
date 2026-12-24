@@ -8,6 +8,9 @@ pub service App {
     @artery.post("/sessions")
     fn sign_in(@artery.from(json) body: SignIn) -> artery.Response fails { Problem }
 
+    @artery.delete("/sessions")
+    fn sign_out(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+
     @artery.get("/me")
     fn me(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
 
@@ -60,7 +63,15 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     fn sign_in(body: SignIn) -> artery.Response fails { Problem } {
         let signed_in = start_session(body)?
         let res = reply(201, signed_in.user)
-        res.headers.set("set-cookie", "sid=${signed_in.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=$SESSION_SECONDS")
+        res.headers.set("set-cookie", session_cookie(signed_in.token, SESSION_SECONDS))
+        res
+    }
+
+    fn sign_out(sid: Option<str>) -> artery.Response fails { Problem } {
+        let s = find_session(sid)?
+        end_session(s)?
+        let res = reply(200, User { id: s.user, name: s.name })
+        res.headers.set("set-cookie", session_cookie("", 0))
         res
     }
 
@@ -123,4 +134,8 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     fn events(sid: Option<str>) -> artery.Response fails { Problem } {
         artery.websocket(inbox_of(find_session(sid)?.user))
     }
+}
+
+priv fn session_cookie(token: str, max_age: i64) -> str {
+    "sid=$token; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=$max_age"
 }

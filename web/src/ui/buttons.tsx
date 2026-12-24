@@ -33,8 +33,12 @@ export const SmallButton = ({ children, ...props }: ComponentProps<'button'>) =>
   </button>
 )
 
-export const WideButton = ({ children, ...props }: ComponentProps<'button'>) => (
-  <button type="button" className="wide-button primary" {...props}>
+export const WideButton = ({
+  look = 'primary',
+  children,
+  ...props
+}: { look?: Look } & ComponentProps<'button'>) => (
+  <button type="button" className={`wide-button ${look}`} {...props}>
     {children}
   </button>
 )

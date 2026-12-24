@@ -14,6 +14,8 @@ priv fn start_session(body: SignIn) -> SignedIn needs { Db, artery.Vars } fails 
     SignedIn { user, token }
 }
 
+priv fn end_session(s: Session) needs { Db } fails { Problem } { delete_session(s.token)? }
+
 priv fn find_session(sid: Option<str>) -> Session needs { Db } fails { Problem } {
     let .Some(token) = sid else { fail problem(401, "Sign in first.") }
     let .Some(s) = load_session(token, SESSION_SECONDS)? else { fail problem(401, "Sign in first.") }
