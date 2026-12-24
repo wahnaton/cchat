@@ -8,9 +8,12 @@ priv fn insert_invite(user: i64, expires_at: i64) -> Invite needs { Db } fails {
     Invite { code: made.text("code") }
 }
 
-priv fn invite_sender(code: str, now: i64) -> Option<i64> needs { Db } fails { Problem } {
-    let found = first_row("SELECT user_id FROM invites WHERE code = ? AND expires_at > ?", [text(code), int(now)])?
-    if found is .Some(row) { .Some(row.int("user_id")) } else { .None }
+priv fn load_inviter(code: str, now: i64) -> Option<Inviter> needs { Db } fails { Problem } {
+    let found = first_row(
+        "SELECT u.id, u.name FROM invites i JOIN users u ON u.id = i.user_id WHERE i.code = ? AND i.expires_at > ?",
+        [text(code), int(now)],
+    )?
+    if found is .Some(row) { .Some(Inviter { id: row.int("id"), name: row.text("name") }) } else { .None }
 }
 
 priv fn save_friendship(a: i64, b: i64) needs { Db } fails { Problem } {

@@ -50,6 +50,10 @@ test.each(['/', '/menu', '/chatsworth'])('serves %s from the web app', async (pa
   expect(await get(path)).toContain('<title>CrapChat</title>')
 })
 
+test('leaves the pretend location out of the normal app', async () => {
+  expect(await get('/')).not.toContain('demo')
+})
+
 test('passes the events WebSocket to the backend', async () => {
   const status = await new Promise((resolve, reject) => {
     httpRequest(`${url}/events`, {

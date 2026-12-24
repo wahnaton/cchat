@@ -20,6 +20,9 @@ pub service App {
     @artery.post("/invites")
     fn invite(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
 
+    @artery.get("/invites/{code}")
+    fn show_invite(@artery.from(cookie) sid: Option<str>, code: str) -> artery.Response fails { Problem }
+
     @artery.post("/friendships")
     fn add_friend(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Invite) -> artery.Response fails { Problem }
 
@@ -57,6 +60,10 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     }
 
     fn invite(sid: Option<str>) -> artery.Response fails { Problem } { reply(201, create_invite(find_session(sid)?)?) }
+
+    fn show_invite(sid: Option<str>, code: str) -> artery.Response fails { Problem } {
+        reply(200, find_inviter(find_session(sid)?, code)?)
+    }
 
     fn add_friend(sid: Option<str>, body: Invite) -> artery.Response fails { Problem } {
         reply(201, accept_invite(find_session(sid)?, body)?)
