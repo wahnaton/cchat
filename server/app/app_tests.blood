@@ -2,7 +2,7 @@ namespace cchat
 
 test "signed-out requests are refused" {
     provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
-        for path in ["/me", "/chats", "/chats/1/messages", "/events"] {
+        for path in ["/me", "/invites/code", "/chats", "/chats/1/messages", "/events"] {
             assert App.handle(artery.Request.of("GET", path)).status == 401
         }
     }
