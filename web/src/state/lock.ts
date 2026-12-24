@@ -1,10 +1,12 @@
 import { checkLocation, type LockCheck } from './api.ts'
+import { isStillFarAway, type SentCheck } from './far.ts'
 import { readLocation } from './location.ts'
 import { report, setLock, useStore } from './store.ts'
 
 const CHECK_EVERY_MS = 5000
 
 let expiry: ReturnType<typeof setTimeout> | undefined
+let last: SentCheck | undefined
 
 const apply = ({ open, seconds, vague }: LockCheck) => {
   clearTimeout(expiry)
@@ -31,9 +33,16 @@ const check = async (isStopped: () => boolean) => {
     return
   }
   useStore.setState({ position: { lat: reading.lat, lon: reading.lon } })
+  const state = useStore.getState()
+  const now = performance.now()
+  if (isStillFarAway(reading, state, last, now)) return
+  const sent = { me: state.me, sentAt: now, foundAway: false }
+  last = sent
   try {
     const result = await checkLocation(reading)
-    if (!isStopped()) apply(result)
+    if (isStopped()) return
+    apply(result)
+    sent.foundAway = !result.open && !result.vague
   } catch (error) {
     report(error)
   }
@@ -53,18 +62,22 @@ export const keepCheckingLocation = () => {
     if (!stopped) next = setTimeout(() => void run(), CHECK_EVERY_MS)
   }
   const wake = () => void run()
+  const sendAgain = () => {
+    last = undefined
+    wake()
+  }
 
-  document.addEventListener('visibilitychange', wake)
+  document.addEventListener('visibilitychange', sendAgain)
   const stopWatchingToilets = useStore.subscribe((state, previous) => {
     if (state.me !== previous.me) wake()
   })
-  wake()
+  sendAgain()
 
   return () => {
     stopped = true
     clearTimeout(next)
     clearTimeout(expiry)
-    document.removeEventListener('visibilitychange', wake)
+    document.removeEventListener('visibilitychange', sendAgain)
     stopWatchingToilets()
   }
 }
