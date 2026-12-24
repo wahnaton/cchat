@@ -1,0 +1,37 @@
+namespace cchat
+
+const INVITE_SECONDS: i64 = 7 * 24 * 60 * 60
+
+@derive(std.Json)
+pub struct Invite { pub code: str }
+
+@derive(std.Json, Copy)
+struct Friendship { chat: i64 }
+
+priv fn create_invite(s: Session) -> artery.Response needs { Db } fails { Problem } {
+    let made = one_row(
+        "INSERT INTO invites (code, user_id, expires_at) VALUES (lower(hex(randomblob(16))), ?, ?) RETURNING code",
+        [int(s.user), int(s.now + INVITE_SECONDS)],
+    )?
+    reply(201, Invite { code: made.text("code") })
+}
+
+priv fn accept_invite(s: Session, invite: Invite) -> artery.Response needs { Db } fails { Problem } {
+    let found = first_row("SELECT user_id FROM invites WHERE code = ? AND expires_at > ?", [text(invite.code), int(s.now)])?
+    let .Some(row) = found else { fail problem(404, "That invite doesn't exist or has expired.") }
+    let friend = row.int("user_id")
+    if friend == s.user { fail problem(400, "That's your own invite.") }
+    reply(201, Friendship { chat: befriend(std.num.min(friend, s.user), std.num.max(friend, s.user))? })
+}
+
+priv fn befriend(a: i64, b: i64) -> i64 needs { Db } fails { Problem } {
+    let pair = "$a:$b"
+    run("INSERT INTO chats (pair) VALUES (?) ON CONFLICT (pair) DO NOTHING", [text(pair)])?
+    let chat = one_row("SELECT id FROM chats WHERE pair = ?", [text(pair)])?.int("id")
+    run(
+        "INSERT INTO chat_members (chat_id, user_id) VALUES (?1, ?2), (?1, ?3) ON CONFLICT DO NOTHING",
+        [int(chat), int(a), int(b)],
+    )?
+    run("INSERT INTO friendships (user_a, user_b) VALUES (?, ?) ON CONFLICT DO NOTHING", [int(a), int(b)])?
+    chat
+}

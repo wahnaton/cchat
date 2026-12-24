@@ -1,3 +1,8 @@
-This is a Blood package (`package.blood` + `.blood` files).
-Run `blood guide` for syntax/laws, `blood guide std` for typed stdlib signatures, and `blood guide list` for all topics.
-Run `blood check` and `blood test` after edits (both auto-sync disk).
+- `server/`: Blood 0.0.21 with Artery. Needs Node 24, Clang, `wasm-ld` and `~/.blood/bin` on `PATH`.
+- `web/`: React and Vite. `npm run dev` proxies API calls to the server on port 8787.
+- Run `npm run build` in the folder you changed. It lints, tests and builds.
+- After changing SQL or live updates, also run `npm run e2e` in `server/` while `npm run dev` is running there.
+- Local server data is in `server/.cloudflare/state`. Delete it to start over.
+- Follow `blood guide style` and `blood guide naming`.
+- Never write code comments.
+- Every test must be able to fail when behavior breaks. No tautological tests.

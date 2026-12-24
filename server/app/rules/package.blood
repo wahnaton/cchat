@@ -1,0 +1,5 @@
+Package {
+    name: "cchat.rules"
+    deps: []
+    caps: []
+}

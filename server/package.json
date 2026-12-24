@@ -1,0 +1,26 @@
+{
+	"name": "cchat-server",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"migrate": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+		"dev": "npm run migrate && CCHAT_DEV_SIGN_IN=1 artery dev",
+		"lint": "blood lint app",
+		"test": "artery test cchat.rules",
+		"build": "npm test && npm run lint && artery build",
+		"e2e": "node --test --test-force-exit tests/chat.e2e.js"
+	},
+	"devDependencies": {
+		"artery-workers": "0.1.0",
+		"cf": "^1.2.0",
+		"wrangler": "^4.177.0"
+	},
+	"engines": {
+		"node": ">=24"
+	},
+	"artery": {
+		"package": "cchat",
+		"app": "cchat.App",
+		"layer": "cchat.App.Live"
+	}
+}
