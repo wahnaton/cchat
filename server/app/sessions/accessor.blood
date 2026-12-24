@@ -10,7 +10,7 @@ priv fn save_dev_user(name: str) -> User needs { Db } fails { Problem } {
     let user = one_row(
         """
         INSERT INTO users (provider, account_id, name) VALUES ('dev', ?1, ?1)
-        ON CONFLICT (provider, account_id) DO UPDATE SET name = excluded.name
+        ON CONFLICT (provider, account_id) DO UPDATE SET account_id = excluded.account_id
         RETURNING id, name
         """,
         [text(name)],

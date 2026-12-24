@@ -1,6 +1,9 @@
 namespace cchat
 
 @derive(std.Json)
+pub struct Name { pub name: str }
+
+@derive(std.Json)
 pub struct Username { pub username: str }
 
 @derive(std.Json, Copy)

@@ -85,6 +85,15 @@ test("signing out ends the session on that device only", async () => {
 	assert.equal((await laptop.call("GET", "/me")).body.id, laptop.id);
 });
 
+test("a new name reaches friends and survives signing in again", async () => {
+	const { ada, bob } = await friends();
+	assert.equal((await ada.call("PUT", "/me/name", { name: " Countess " })).body.name, "Countess");
+	assert.equal((await ada.call("PUT", "/me/name", { name: "  " })).status, 400);
+	assert.equal((await bob.call("GET", "/chats")).body[0].friend, "Countess");
+	const { body } = await (await signIn(ada.name)).call("GET", "/me");
+	assert.deepEqual([body.id, body.name], [ada.id, "Countess"]);
+});
+
 test("a message waits, locked, until its reader is at a toilet", async () => {
 	const { ada, bob, chat, run } = await friends();
 	const path = `/chats/${chat}/messages`;

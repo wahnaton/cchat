@@ -92,6 +92,17 @@ export const signIn = async (name: string) => {
   }
 }
 
+export const rename = async (typed: string) => {
+  try {
+    const { name } = await api.saveName(typed)
+    set(({ me }) => (typeof me === 'object' ? { me: { ...me, name } } : {}))
+    return true
+  } catch (error) {
+    report(error)
+    return false
+  }
+}
+
 export const signOut = async () => {
   try {
     await api.signOut()

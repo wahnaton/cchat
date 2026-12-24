@@ -1,0 +1,57 @@
+.edit-name {
+  display: flex;
+  max-width: 100%;
+  margin: 10px 0 -4px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.85);
+}
+
+.name-field {
+  position: relative;
+  min-width: 0;
+  color: var(--title);
+  font: 600 28px/42px var(--serif);
+  letter-spacing: 0.38px;
+}
+
+.name-field span {
+  display: block;
+  height: 42px;
+  overflow: hidden;
+  padding: 0 34px;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.name-field input {
+  position: absolute;
+  inset: 0 32px;
+  width: calc(100% - 64px);
+  caret-color: var(--blue);
+  outline: 0;
+  text-align: center;
+}
+
+.name-field input::placeholder {
+  color: var(--secondary);
+  opacity: 0.6;
+}
+
+.edit-name > button {
+  display: flex;
+  width: 34px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: -34px;
+}
+
+.edit-name > button .icon {
+  width: 20px;
+  height: 20px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: #fff;
+  opacity: 0.6;
+}
