@@ -4,10 +4,16 @@ const PAGE_SIZE: i64 = 50
 const MAX_MESSAGE_BYTES: u64 = 8000
 
 priv fn read_messages(s: Session, chat: i64, before: Option<i64>) -> Vec<Message> needs { Db } fails { Problem } {
-    must_be_member(s, chat)?
+    let already_read = last_read(s, chat)?
     let found = load_messages(chat, before, PAGE_SIZE)?
-    if !found.is_empty() { mark_read(chat, s.user, found[found.len() - 1].id)? }
+    mark_new_read(s, chat, already_read, found)?
     found
+}
+
+priv fn mark_new_read(s: Session, chat: i64, already_read: i64, page: Vec<Message>) needs { Db } fails { Problem } {
+    if page.is_empty() { return }
+    let newest = page[page.len() - 1].id
+    if newest > already_read { mark_read(chat, s.user, newest)? }
 }
 
 priv fn send_message(s: Session, chat: i64, draft: Draft) -> Sent needs { Db, Inbox } fails { Problem } {

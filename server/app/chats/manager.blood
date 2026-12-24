@@ -3,5 +3,10 @@ namespace cchat
 priv fn list_chats(s: Session) -> Vec<Chat> needs { Db } fails { Problem } { load_chats(s.user)? }
 
 priv fn must_be_member(s: Session, chat: i64) needs { Db } fails { Problem } {
-    if !is_member(chat, s.user)? { fail problem(404, "No such chat.") }
+    let _ = last_read(s, chat)?
+}
+
+priv fn last_read(s: Session, chat: i64) -> i64 needs { Db } fails { Problem } {
+    let .Some(message) = load_last_read(chat, s.user)? else { fail problem(404, "No such chat.") }
+    message
 }

@@ -1,5 +1,7 @@
 namespace cchat
 
+const FIND_LAST_READ: str = "SELECT last_read_id FROM chat_members WHERE chat_id = ? AND user_id = ?"
+
 priv fn load_chats(user: i64) -> Vec<Chat> needs { Db } fails { Problem } {
     let found = rows(
         """
@@ -17,8 +19,9 @@ priv fn load_chats(user: i64) -> Vec<Chat> needs { Db } fails { Problem } {
     [Chat { id: c.int("chat_id"), friend: c.text("friend"), unread: c.int("unread") } for c in found]
 }
 
-priv fn is_member(chat: i64, user: i64) -> bool needs { Db } fails { Problem } {
-    first_row("SELECT 1 FROM chat_members WHERE chat_id = ? AND user_id = ?", [int(chat), int(user)])?.is_some()
+priv fn load_last_read(chat: i64, user: i64) -> Option<i64> needs { Db } fails { Problem } {
+    let .Some(row) = first_row(FIND_LAST_READ, [int(chat), int(user)])? else { return .None }
+    .Some(row.int("last_read_id"))
 }
 
 priv fn save_pair_chat(a: i64, b: i64) -> i64 needs { Db } fails { Problem } {
