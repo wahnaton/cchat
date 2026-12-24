@@ -22,7 +22,7 @@ const SignedIn = ({ me }: { me: Me }) => {
 
   if (refused) return <LocationOff />
   if (route.name === 'accept') return <AcceptInvite key={route.code} code={route.code} />
-  if (!me.username) return <PickUsername name={me.name} />
+  if (!me.username) return <PickUsername id={me.id} />
   if (me.toilets.length < 2) return <Onboarding toilets={me.toilets} />
   switch (route.name) {
     case 'chat':

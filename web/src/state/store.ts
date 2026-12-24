@@ -7,7 +7,7 @@ import type { Waiting } from './socket.ts'
 export type Lock = 'open' | 'away' | 'vague' | 'refused'
 
 export type Notice =
-  | { kind: 'message'; from: string; unread: number }
+  | { kind: 'message'; sender: number; from: string; unread: number }
   | { kind: 'problem'; text: string }
 
 interface State {
@@ -167,13 +167,13 @@ export const send = async (chat: number, text: string) => {
   }
 }
 
-export const receive = async ({ chat, from, unread }: Waiting) => {
+export const receive = async ({ chat, sender, from, unread }: Waiting) => {
   if (get().conversation?.chat === chat && document.visibilityState === 'visible') {
     await loadNewest()
     await raiseChat(chat)
     return
   }
-  show({ kind: 'message', from, unread })
+  show({ kind: 'message', sender, from, unread })
   await raiseChat(chat, unread)
 }
 

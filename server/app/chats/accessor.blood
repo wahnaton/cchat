@@ -5,7 +5,7 @@ const FIND_LAST_READ: str = "SELECT last_read_id FROM chat_members WHERE chat_id
 priv fn load_chats(user: i64) -> Vec<Chat> needs { Db } fails { Problem } {
     let found = rows(
         """
-        SELECT mine.chat_id, u.name AS friend, mine.unread
+        SELECT mine.chat_id, u.id AS friend_id, u.name AS friend, mine.unread
         FROM chat_members mine
         JOIN chat_members theirs ON theirs.chat_id = mine.chat_id AND theirs.user_id <> mine.user_id
         JOIN users u ON u.id = theirs.user_id
@@ -14,7 +14,10 @@ priv fn load_chats(user: i64) -> Vec<Chat> needs { Db } fails { Problem } {
         """,
         [int(user)],
     )?
-    [Chat { id: c.int("chat_id"), friend: c.text("friend"), unread: c.int("unread") } for c in found]
+    [
+        Chat { id: c.int("chat_id"), friend_id: c.int("friend_id"), friend: c.text("friend"), unread: c.int("unread") }
+        for c in found
+    ]
 }
 
 priv fn load_last_read(chat: i64, user: i64) -> Option<i64> needs { Db } fails { Problem } {

@@ -44,10 +44,10 @@ const Friends = ({ chats }: { chats: Chat[] }) => {
       </p>
       <FriendRequests />
       <ul className="card">
-        {chats.map(({ id, friend, unread }) => (
+        {chats.map(({ id, friend_id, friend, unread }) => (
           <li key={id}>
             <a className="row" href={pathTo({ name: 'chat', id })}>
-              <FriendFace name={friend} />
+              <FriendFace person={friend_id} />
               <span className="row-text">
                 <span className="row-name" style={{ fontWeight: unread ? 600 : 400 }}>
                   {friend}

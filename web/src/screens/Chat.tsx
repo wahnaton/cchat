@@ -32,7 +32,7 @@ export const Chat = ({ id, me }: { id: number; me: number }) => {
       {chat && (
         <>
           <header className="chat-friend">
-            <FriendFace name={chat.friend} size={52} />
+            <FriendFace person={chat.friend_id} size={52} />
             <h1 className="glass">{chat.friend}</h1>
           </header>
           {open ? <OpenChat id={id} me={me} /> : <LockedChat unread={chat.unread} />}

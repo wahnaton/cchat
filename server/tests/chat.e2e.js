@@ -94,11 +94,17 @@ test("a message waits, locked, until its reader is at a toilet", async () => {
 	const secret = `secret "é" 💩 ${run}`;
 	assert.equal((await ada.call("POST", path, { text: secret })).status, 201);
 	const event = await bobs.next();
-	assert.deepEqual(JSON.parse(event), { kind: "message", chat, from: `Ada ${run}`, unread: 1 });
+	assert.deepEqual(JSON.parse(event), {
+		kind: "message",
+		chat,
+		sender: ada.id,
+		from: `Ada ${run}`,
+		unread: 1,
+	});
 	bobs.close();
 
 	const list = await bob.call("GET", "/chats");
-	assert.deepEqual(list.body, [{ id: chat, friend: `Ada ${run}`, unread: 1 }]);
+	assert.deepEqual(list.body, [{ id: chat, friend_id: ada.id, friend: `Ada ${run}`, unread: 1 }]);
 	const refused = await bob.call("GET", path);
 	assert.equal(refused.status, 403);
 	assert.ok(!JSON.stringify(refused.body).includes(run));

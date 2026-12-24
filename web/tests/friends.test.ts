@@ -3,7 +3,7 @@ import { declineFriend, requestFriend } from '../src/state/friends.ts'
 import { useStore } from '../src/state/store.ts'
 
 const nina = { id: 7, name: 'Nina', username: 'nina', friendship: 'received' as const }
-const chat = { id: 3, friend: 'Nina', unread: 0 }
+const chat = { id: 3, friend_id: 13, friend: 'Nina', unread: 0 }
 let responses: Record<string, unknown>
 
 beforeEach(() => {

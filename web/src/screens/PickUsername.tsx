@@ -7,11 +7,11 @@ import { Plate } from '../ui/Plate.tsx'
 import { Say } from '../ui/Say.tsx'
 import './PickUsername.css'
 
-export const PickUsername = ({ name }: { name: string }) => {
+export const PickUsername = ({ id }: { id: number }) => {
   const [typed, setTyped] = useState('')
   return (
     <main className="pick-username">
-      <Say plate={<Plate name={name} size={160} />} title="Pick a Username">
+      <Say plate={<Plate person={id} size={160} />} title="Pick a Username">
         Friends can find you by it.
       </Say>
       <form

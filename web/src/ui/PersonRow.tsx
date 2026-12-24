@@ -5,7 +5,7 @@ import './PersonRow.css'
 
 export const PersonRow = ({ person, children }: { person: Person; children: ReactNode }) => (
   <li className="row">
-    <FriendFace name={person.name} />
+    <FriendFace person={person.id} />
     <span className="row-text">
       <span className="person">
         <span className="row-name">{person.name}</span>

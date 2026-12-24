@@ -15,7 +15,7 @@ export const Notice = () => {
   }
   return (
     <div role="status" className="notice glass solid">
-      <FriendFace name={notice.from} size={44} />
+      <FriendFace person={notice.sender} size={44} />
       <div className="notice-text">
         <strong>{notice.from}</strong>
         <span>New message</span>

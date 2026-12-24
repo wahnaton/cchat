@@ -2,10 +2,10 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Chat } from '../src/state/api.ts'
 import { loadChats, receive, send, useStore } from '../src/state/store.ts'
 
-const ada = { id: 1, friend: 'Ada', unread: 0 }
-const bob = { id: 2, friend: 'Bob', unread: 2 }
+const ada = { id: 1, friend_id: 11, friend: 'Ada', unread: 0 }
+const bob = { id: 2, friend_id: 12, friend: 'Bob', unread: 2 }
 const message = { id: 9, sender: 2, content: 'hi', sent_at: 0 }
-const fromBob = { chat: 2, from: 'Bob', unread: 5 }
+const fromBob = { chat: 2, sender: 12, from: 'Bob', unread: 5 }
 
 let listed: Chat[]
 let messagesResponse: () => Response
@@ -47,14 +47,14 @@ afterEach(() => {
 
 test('messages for listed chats update the list and notify without fetching it', async () => {
   await receive(fromBob)
-  await receive({ chat: 1, from: 'Ada', unread: 1 })
+  await receive({ chat: 1, sender: 11, from: 'Ada', unread: 1 })
   await receive({ ...fromBob, unread: 6 })
   expect(useStore.getState()).toMatchObject({
     chats: [
       { ...bob, unread: 6 },
       { ...ada, unread: 1 },
     ],
-    notice: { kind: 'message', from: 'Bob', unread: 6 },
+    notice: { kind: 'message', sender: 12, from: 'Bob', unread: 6 },
   })
   expect(chatLoads()).toBe(0)
 })

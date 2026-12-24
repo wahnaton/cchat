@@ -4,6 +4,8 @@ import { acceptInvite, findInviter } from '../src/state/invite.ts'
 const replace = vi.fn<(path: string) => void>()
 const fetched = vi.fn<() => Promise<Response>>()
 
+const ada = { id: 1, name: 'Ada' }
+
 const stayOnPage = () => false
 
 beforeEach(() => {
@@ -23,10 +25,10 @@ test('an invite survives a dropped connection and a server error', async () => {
   fetched
     .mockRejectedValueOnce(new TypeError('Failed to fetch'))
     .mockResolvedValueOnce(new Response('', { status: 502 }))
-    .mockResolvedValueOnce(Response.json({ name: 'Ada' }))
+    .mockResolvedValueOnce(Response.json(ada))
   const inviter = findInviter('code', stayOnPage)
   await vi.runAllTimersAsync()
-  expect(await inviter).toBe('Ada')
+  expect(await inviter).toEqual(ada)
   expect(replace).not.toHaveBeenCalled()
 })
 

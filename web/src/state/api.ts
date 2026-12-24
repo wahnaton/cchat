@@ -30,8 +30,14 @@ export interface Person {
 
 export interface Chat {
   id: number
+  friend_id: number
   friend: string
   unread: number
+}
+
+export interface Inviter {
+  id: number
+  name: string
 }
 
 export interface Message {
@@ -116,7 +122,7 @@ export const checkLocation = async (reading: Reading) =>
 export const createInvite = async () => (await call('POST', '/invites')) as { code: string }
 
 export const fetchInviter = async (code: string) =>
-  (await call('GET', `/invites/${code}`)) as { name: string }
+  (await call('GET', `/invites/${code}`)) as Inviter
 
 export const acceptInvite = async (code: string) =>
   (await call('POST', '/friendships', { code })) as { chat: number }

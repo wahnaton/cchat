@@ -4,6 +4,7 @@ namespace cchat
 pub struct Waiting {
     pub kind: str
     pub chat: i64
+    pub sender: i64
     pub from: str
     pub unread: i64
 }

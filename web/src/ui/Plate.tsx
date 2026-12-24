@@ -44,7 +44,7 @@ const Paints = () => (
   </defs>
 )
 
-type Props = { size: number } & ({ icon: IconName } | { name: string })
+type Props = { size: number } & ({ icon: IconName } | { person: number })
 
 export const Plate = ({ size, ...middle }: Props) => (
   <svg
@@ -53,7 +53,7 @@ export const Plate = ({ size, ...middle }: Props) => (
     height={size}
     viewBox="0 0 200 200"
     aria-hidden="true"
-    style={'name' in middle ? { color: toiletColor(middle.name) } : undefined}
+    style={'person' in middle ? { color: toiletColor(middle.person) } : undefined}
   >
     <Paints />
     <circle cx="100" cy="100" r="98" fill="url(#glaze)" stroke="url(#brass)" strokeWidth="3" />

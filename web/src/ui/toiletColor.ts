@@ -8,12 +8,4 @@ export const TOILET_COLORS = [
   '#1f5c3a',
 ]
 
-const HASH_FACTOR = 131
-
-const hash = (text: string) =>
-  Array.from(text).reduce(
-    (sum, letter) => (Math.imul(sum, HASH_FACTOR) + (letter.codePointAt(0) ?? 0)) >>> 0,
-    0,
-  )
-
-export const toiletColor = (person: string) => TOILET_COLORS[hash(person) % TOILET_COLORS.length]
+export const toiletColor = (person: number) => TOILET_COLORS[person % TOILET_COLORS.length]

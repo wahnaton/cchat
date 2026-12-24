@@ -14,7 +14,7 @@ const leaveIfRefused = (error: unknown) => {
 export const findInviter = async (code: string, isStopped: () => boolean) => {
   while (!isStopped()) {
     try {
-      return (await api.fetchInviter(code)).name
+      return await api.fetchInviter(code)
     } catch (error) {
       if (isStopped() || leaveIfRefused(error)) return undefined
       await new Promise((resolve) => setTimeout(resolve, RETRY_MS))

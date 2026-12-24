@@ -32,5 +32,5 @@ priv fn decline_request(s: Session, id: i64) -> PersonId needs { Db } fails { Pr
 }
 
 priv fn tell_friend(s: Session, id: i64) needs { Inbox } fails { artery.BindingError } {
-    Inbox.notify(inbox_of(id), Waiting { kind: "friends", chat: 0, from: s.name.clone(), unread: 0 })?
+    Inbox.notify(inbox_of(id), Waiting { kind: "friends", chat: 0, sender: s.user, from: s.name.clone(), unread: 0 })?
 }

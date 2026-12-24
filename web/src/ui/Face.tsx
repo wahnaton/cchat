@@ -21,8 +21,8 @@ const Face = ({ size, color, children }: Props) => (
   </span>
 )
 
-export const FriendFace = ({ name, size = 40 }: { name: string; size?: number }) => (
-  <Face size={size} color={toiletColor(name)}>
+export const FriendFace = ({ person, size = 40 }: { person: number; size?: number }) => (
+  <Face size={size} color={toiletColor(person)}>
     <Icon name="toilet" size={size * ICON_SHARE} />
   </Face>
 )

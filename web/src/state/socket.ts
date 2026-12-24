@@ -1,5 +1,6 @@
 export interface Waiting {
   chat: number
+  sender: number
   from: string
   unread: number
 }

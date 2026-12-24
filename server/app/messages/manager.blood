@@ -26,7 +26,7 @@ priv fn send_message(s: Session, chat: i64, draft: Draft) -> Sent needs { Db, In
 
 priv fn tell_others(s: Session, chat: i64) needs { Db, Inbox } fails { Problem } {
     for other in unread_by_others(chat, s.user)? {
-        let waiting = Waiting { kind: "message", chat, from: s.name.clone(), unread: other.count }
+        let waiting = Waiting { kind: "message", chat, sender: s.user, from: s.name.clone(), unread: other.count }
         try { Inbox.notify(inbox_of(other.user), waiting)? } catch {
             e => fail problem(500, "live update: ${e.reason}"),
         }
