@@ -1,0 +1,29 @@
+namespace cchat
+
+const PAGE_SIZE: i64 = 50
+const MAX_MESSAGE_BYTES: u64 = 8000
+
+priv fn read_messages(s: Session, chat: i64, before: Option<i64>) -> Vec<Message> needs { Db } fails { Problem } {
+    must_be_member(s, chat)?
+    let found = load_messages(chat, before, PAGE_SIZE)?
+    if !found.is_empty() { mark_read(chat, s.user, found[found.len() - 1].id)? }
+    found
+}
+
+priv fn send_message(s: Session, chat: i64, draft: Draft) -> Sent needs { Db, Inbox } fails { Problem } {
+    must_be_member(s, chat)?
+    if draft.text.trim().is_empty() { fail problem(400, "A message can't be empty.") }
+    if draft.text.len() > MAX_MESSAGE_BYTES { fail problem(400, "That message is too long.") }
+    let message = insert_message(chat, s.user, draft.text)?
+    let missed = try { tell_others(s, chat)?; "" } catch { Problem { message, .. } => message }
+    Sent { message, missed }
+}
+
+priv fn tell_others(s: Session, chat: i64) needs { Db, Inbox } fails { Problem } {
+    for other in unread_by_others(chat, s.user)? {
+        let waiting = Waiting { kind: "message", chat, from: s.name.clone(), unread: other.count }
+        try { Inbox.notify(inbox_of(other.user), waiting)? } catch {
+            e => fail problem(500, "live update: ${e.reason}"),
+        }
+    }
+}

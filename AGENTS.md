@@ -1,4 +1,5 @@
 - `server/`: Blood 0.0.21 with Artery. Needs Node 24, Clang, `wasm-ld` and `~/.blood/bin` on `PATH`.
+- In `server/app`, `app.blood` is the controller: routes and responses. Each topic folder has `types.blood`, `manager.blood` for decisions and `accessor.blood` for all its SQL. Only managers call accessors.
 - `web/`: React and Vite. `npm run dev` proxies API calls to the server on port 8787.
 - Run `npm run build` in the folder you changed. It lints, tests and builds.
 - After changing SQL or live updates, also run `npm run e2e` in `server/` while `npm run dev` is running there.
