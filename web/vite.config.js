@@ -1,8 +1,17 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const server = 'http://localhost:8787'
-const apiPaths = ['/health', '/sessions', '/me', '/toilets', '/location-checks', '/invites', '/friendships', '/chats']
+const server = process.env.SERVER_URL ?? 'http://localhost:8787'
+const apiPaths = [
+  '/health',
+  '/sessions',
+  '/me',
+  '/toilets',
+  '/location-checks',
+  '/invites',
+  '/friendships',
+  '/chats',
+]
 
 export default defineConfig({
   plugins: [react()],
