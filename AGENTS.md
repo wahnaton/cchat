@@ -4,8 +4,13 @@
 - `npm run demo` in `web/` signs you in to a new account with made-up friends on the local server, and pretends you're at a toilet. Add `?at=work`, `away`, `vague` or `off` to the address to be elsewhere.
 - In `web/src`, `state/` has the API calls, store and rules, `screens/` has one component per screen, and `ui/` has the parts they share.
 - Run `npm run build` in the folder you changed. It lints, tests and builds.
+- While editing server code, check with `blood check app` in `server/`, and save `npm run build` for before you push.
+- Never `sleep` or poll for GitHub checks. Subscribe to the pull request and end your turn.
 - After changing SQL or live updates, also run `npm run e2e` in `server/` while `npm run dev` is running there.
 - Local server data is in `server/.cloudflare/state`. Delete it to start over.
 - Follow `blood guide style` and `blood guide naming`.
 - Never write code comments.
 - Every test must be able to fail when behavior breaks. No tautological tests.
+- Keep docs concise. Put context in commit messages and pull requests.
+- Group related changes into few commits.
+- Pull requests say how the change was tested.

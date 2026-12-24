@@ -148,10 +148,12 @@ test("strangers can't read or write a chat, and invites are checked", async () =
 });
 
 test("older messages load in order, before a given one", async () => {
-	const { ada, chat } = await friends();
+	const { ada, bob, chat } = await friends();
 	const path = `/chats/${chat}/messages`;
-	await ada.call("PUT", "/toilets/home", HOME);
-	await ada.call("POST", "/location-checks", at(HOME));
+	for (const user of [ada, bob]) {
+		await user.call("PUT", "/toilets/home", HOME);
+		await user.call("POST", "/location-checks", at(HOME));
+	}
 	const sent = [];
 	for (const text of ["one", "two", "three"])
 		sent.push((await ada.call("POST", path, { text })).body);
@@ -159,4 +161,8 @@ test("older messages load in order, before a given one", async () => {
 	assert.deepEqual(await texts(""), ["one", "two", "three"]);
 	assert.deepEqual(await texts(`?before=${sent[2].id}`), ["one", "two"]);
 	assert.deepEqual(await texts(`?before=${sent[0].id}`), []);
+
+	await bob.call("GET", path);
+	await bob.call("GET", `${path}?before=${sent[2].id}`);
+	assert.equal((await bob.call("GET", "/chats")).body[0].unread, 0);
 });
