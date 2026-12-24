@@ -1,0 +1,29 @@
+namespace cchat
+
+const FIND_TOILETS: str = "SELECT place, lat, lon, changed_at FROM toilets WHERE user_id = ? ORDER BY place"
+
+priv fn load_toilets(user: i64) -> Vec<Toilet> needs { Db } fails { Problem } {
+    let found = rows(FIND_TOILETS, [int(user)])?
+    [Toilet {
+        place: t.text("place"),
+        lat: read_real(t, "lat"),
+        lon: read_real(t, "lon"),
+        changed_at: t.int("changed_at"),
+    } for t in found]
+}
+
+priv fn toilet_changed_at(user: i64, place: str) -> Option<i64> needs { Db } fails { Problem } {
+    let saved = first_row("SELECT changed_at FROM toilets WHERE user_id = ? AND place = ?", [int(user), text(place)])?
+    if saved is .Some(row) { .Some(row.int("changed_at")) } else { .None }
+}
+
+priv fn save_toilet(user: i64, toilet: Toilet) needs { Db } fails { Problem } {
+    run(
+        """
+        INSERT INTO toilets (user_id, place, lat, lon, changed_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (user_id, place) DO UPDATE
+        SET lat = excluded.lat, lon = excluded.lon, changed_at = excluded.changed_at
+        """,
+        [int(user), text(toilet.place), real(toilet.lat), real(toilet.lon), int(toilet.changed_at)],
+    )?
+}

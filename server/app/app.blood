@@ -39,32 +39,40 @@ pub service App {
 pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     fn health() -> str { "ok" }
 
-    fn sign_in(body: SignIn) -> artery.Response fails { Problem } { start_session(body)? }
+    fn sign_in(body: SignIn) -> artery.Response fails { Problem } {
+        let signed_in = start_session(body)?
+        let res = reply(201, signed_in.user)
+        res.headers.set("set-cookie", "sid=${signed_in.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=$SESSION_SECONDS")
+        res
+    }
 
-    fn me(sid: Option<str>) -> artery.Response fails { Problem } { show_me(find_session(sid)?)? }
+    fn me(sid: Option<str>) -> artery.Response fails { Problem } { reply(200, show_me(find_session(sid)?)?) }
 
     fn save_toilet(sid: Option<str>, place: str, body: Pin) -> artery.Response fails { Problem } {
-        put_toilet(find_session(sid)?, place, body)?
+        reply(200, put_toilet(find_session(sid)?, place, body)?)
     }
 
     fn check_location(sid: Option<str>, body: Location) -> artery.Response fails { Problem } {
-        check_location_now(find_session(sid)?, body)?
+        reply(200, check_location_now(find_session(sid)?, body)?)
     }
 
-    fn invite(sid: Option<str>) -> artery.Response fails { Problem } { create_invite(find_session(sid)?)? }
+    fn invite(sid: Option<str>) -> artery.Response fails { Problem } { reply(201, create_invite(find_session(sid)?)?) }
 
     fn add_friend(sid: Option<str>, body: Invite) -> artery.Response fails { Problem } {
-        accept_invite(find_session(sid)?, body)?
+        reply(201, accept_invite(find_session(sid)?, body)?)
     }
 
-    fn chats(sid: Option<str>) -> artery.Response fails { Problem } { list_chats(find_session(sid)?)? }
+    fn chats(sid: Option<str>) -> artery.Response fails { Problem } { reply(200, list_chats(find_session(sid)?)?) }
 
     fn messages(sid: Option<str>, id: i64, before: Option<i64>) -> artery.Response fails { Problem } {
-        read_messages(find_open_session(sid)?, id, before)?
+        reply(200, read_messages(find_open_session(sid)?, id, before)?)
     }
 
     fn send(sid: Option<str>, id: i64, body: Draft) -> artery.Response fails { Problem } {
-        send_message(find_open_session(sid)?, id, body)?
+        let sent = send_message(find_open_session(sid)?, id, body)?
+        let res = reply(201, sent.message)
+        res.log = sent.missed
+        res
     }
 
     fn events(sid: Option<str>) -> artery.Response fails { Problem } {

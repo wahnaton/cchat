@@ -24,21 +24,3 @@ pub layer Inbox.Live: Inbox needs { artery.Sockets } {
 }
 
 priv fn inbox_of(user: i64) -> artery.Durable { Inbox.named("$user") }
-
-priv fn tell_others(s: Session, chat: i64) needs { Db, Inbox } fails { Problem } {
-    let others = rows(
-        """
-        SELECT theirs.user_id,
-            (SELECT count(*) FROM messages m
-             WHERE m.chat_id = theirs.chat_id AND m.id > theirs.last_read_id AND m.sender_id <> theirs.user_id) AS unread
-        FROM chat_members theirs WHERE theirs.chat_id = ? AND theirs.user_id <> ?
-        """,
-        [int(chat), int(s.user)],
-    )?
-    for other in others {
-        let waiting = Waiting { kind: "message", chat, from: s.name.clone(), unread: other.int("unread") }
-        try { Inbox.notify(inbox_of(other.int("user_id")), waiting)? } catch {
-            e => fail problem(500, "live update: ${e.reason}"),
-        }
-    }
-}

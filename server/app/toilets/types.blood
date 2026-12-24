@@ -1,0 +1,16 @@
+namespace cchat
+
+@derive(std.Json, Copy)
+pub struct Pin { pub lat: f64, pub lon: f64 }
+
+@derive(std.Json, Copy)
+pub struct Location { pub lat: f64, pub lon: f64, pub accuracy: f64 }
+
+@derive(std.Json)
+struct Toilet { place: str, lat: f64, lon: f64, changed_at: i64 }
+
+@derive(std.Json)
+struct Me { id: i64, name: str, open: bool, toilets: Vec<Toilet> }
+
+@derive(std.Json, Copy)
+struct Lock { open: bool, seconds: i64 }
