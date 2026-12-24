@@ -1,0 +1,36 @@
+namespace cchat
+
+const MAX_RESULTS: i64 = 10
+
+priv fn choose_username(s: Session, body: Username) -> Username needs { Db } fails { Problem } {
+    if !cchat.rules.is_username(body.username) {
+        fail problem(400, "A username needs 3 to 20 letters, numbers or underscores.")
+    }
+    if !save_username(s.user, body.username)? { fail problem(409, "That username is taken.") }
+    Username { username: body.username.clone() }
+}
+
+priv fn search_people(s: Session, prefix: str) -> Vec<Person> needs { Db } fails { Problem } {
+    if !cchat.rules.is_username(prefix) { return [] }
+    load_people(s.user, prefix, MAX_RESULTS)?
+}
+
+priv fn request_friend_now(s: Session, id: i64) -> Requested needs { Db, Inbox } fails { Problem } {
+    if s.username is .None { fail problem(403, "Pick a username first.") }
+    if id == s.user { fail problem(400, "That's you.") }
+    let .Some(person) = load_person(s.user, id)? else { fail problem(404, "No such person.") }
+    if person.friendship == "friends" || person.friendship == "sent" { return Requested { person, missed: "" } }
+    let accepting = person.friendship == "received"
+    if accepting { let _ = befriend(s.user, id)? } else { insert_request(s.user, id)? }
+    let missed = try { tell_friend(s, id)?; "" } catch { artery.BindingError { reason, .. } => "live update: $reason" }
+    Requested { person: Person { friendship: if accepting { "friends" } else { "sent" }, ..person }, missed }
+}
+
+priv fn decline_request(s: Session, id: i64) -> PersonId needs { Db } fails { Problem } {
+    delete_request(id, s.user)?
+    PersonId { id }
+}
+
+priv fn tell_friend(s: Session, id: i64) needs { Inbox } fails { artery.BindingError } {
+    Inbox.notify(inbox_of(id), Waiting { kind: "friends", chat: 0, from: s.name.clone(), unread: 0 })?
+}

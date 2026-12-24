@@ -27,6 +27,12 @@ export const RoundLink = ({ icon, label, href }: RoundProps & { href: string }) 
   </a>
 )
 
+export const SmallButton = ({ children, ...props }: ComponentProps<'button'>) => (
+  <button type="button" className="small-button primary" {...props}>
+    {children}
+  </button>
+)
+
 export const WideButton = ({ children, ...props }: ComponentProps<'button'>) => (
   <button type="button" className="wide-button primary" {...props}>
     {children}

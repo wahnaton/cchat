@@ -4,7 +4,8 @@ import { inviteLink, replaceRoute } from '../state/route.ts'
 import { report } from '../state/store.ts'
 import { RoundButton, WideButton } from '../ui/buttons.tsx'
 import { Icon } from '../ui/Icon.tsx'
-import './InviteSheet.css'
+import './AddFriendSheet.css'
+import { FriendSearch } from './FriendSearch.tsx'
 
 const canShare: boolean = 'share' in navigator
 
@@ -12,7 +13,7 @@ const close = () => {
   replaceRoute({ name: 'chats' })
 }
 
-export const InviteSheet = () => {
+export const AddFriendSheet = ({ username }: { username: string }) => {
   const dialog = useRef<HTMLDialogElement>(null)
   const [link, setLink] = useState<string>()
   const [copied, setCopied] = useState(false)
@@ -34,10 +35,12 @@ export const InviteSheet = () => {
   }
 
   return (
-    <dialog ref={dialog} className="sheet glass" aria-labelledby="invite-title" onClose={close}>
+    <dialog ref={dialog} className="sheet glass" aria-labelledby="add-friend-title" onClose={close}>
       <RoundButton icon="close" label="Close" look="flat" onClick={close} />
-      <h2 id="invite-title">Invite a Friend</h2>
-      <p>Send your link to anyone.</p>
+      <h2 id="add-friend-title">Add a Friend</h2>
+      <p>You’re @{username}</p>
+      <FriendSearch />
+      <p>Not on CrapChat yet? Send them your link.</p>
       <p className="invite-link">{link?.replace(/^https?:\/\//, '')}</p>
       <WideButton disabled={!link} onClick={() => link && void share(link)}>
         <Icon name="share" />

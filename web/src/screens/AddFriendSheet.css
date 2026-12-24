@@ -28,10 +28,15 @@
   color: var(--secondary);
 }
 
+.sheet search {
+  display: block;
+  margin: 18px 0 22px;
+}
+
 .sheet .invite-link {
   min-height: 22px;
   overflow: hidden;
-  margin: 22px 8px;
+  margin: 6px 8px 16px;
   color: var(--ink);
   text-overflow: ellipsis;
   white-space: nowrap;

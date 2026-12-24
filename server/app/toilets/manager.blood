@@ -3,7 +3,13 @@ namespace cchat
 const OPEN_SECONDS: i64 = 60
 
 priv fn show_me(s: Session) -> Me needs { Db } fails { Problem } {
-    Me { id: s.user, name: s.name.clone(), open: seconds_open(s) > 0, toilets: load_toilets(s.user)? }
+    Me {
+        id: s.user,
+        name: s.name.clone(),
+        username: s.username.clone(),
+        open: seconds_open(s) > 0,
+        toilets: load_toilets(s.user)?,
+    }
 }
 
 priv fn put_toilet(s: Session, place: str, pin: Pin) -> Toilet needs { Db } fails { Problem } {

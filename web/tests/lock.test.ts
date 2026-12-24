@@ -25,6 +25,7 @@ const locatedElsewhere = (found: PositionCallback) => {
 const livingFarAway = (): Me => ({
   id: 1,
   name: 'Ada',
+  username: 'ada',
   toilets: [
     { place: 'home', lat: 3, lon: 2, changed_at: 0 },
     { place: 'work', lat: 4, lon: 2, changed_at: 0 },

@@ -5,6 +5,7 @@ import { isStillFarAway } from '../src/state/far.ts'
 const livingAt = (...spots: Spot[]): Me => ({
   id: 1,
   name: 'Ada',
+  username: 'ada',
   toilets: spots.map((spot, i) => ({ ...spot, place: i ? 'work' : 'home', changed_at: 0 })),
 })
 

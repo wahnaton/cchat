@@ -15,6 +15,7 @@ interface State {
   lock: Lock
   position: api.Spot | undefined
   chats: api.Chat[] | undefined
+  requests: api.Person[]
   conversation: Conversation | undefined
   notice: Notice | undefined
 }
@@ -24,6 +25,7 @@ export const useStore = create<State>(() => ({
   lock: 'away',
   position: undefined,
   chats: undefined,
+  requests: [],
   conversation: undefined,
   notice: undefined,
 }))
@@ -48,7 +50,8 @@ export const setLock = (lock: Lock) => {
 
 export const report = (error: unknown) => {
   if (!(error instanceof api.ApiError)) throw error
-  if (error.status === 401) set({ me: 'signed-out', chats: undefined, conversation: undefined })
+  if (error.status === 401)
+    set({ me: 'signed-out', chats: undefined, requests: [], conversation: undefined })
   else if (error.status === 403) setLock('away')
   else show({ kind: 'problem', text: error.message })
 }

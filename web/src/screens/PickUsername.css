@@ -1,0 +1,19 @@
+.pick-username {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 96px 24px 40px;
+}
+
+.pick-username form {
+  display: grid;
+  gap: 12px;
+}
+
+.pick-username form p {
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: center;
+}

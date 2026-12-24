@@ -1,7 +1,7 @@
 namespace cchat
 
 const FIND_SESSION: str = """
-    SELECT s.user_id, u.name, s.open_until, unixepoch() AS now
+    SELECT s.user_id, u.name, u.username, s.open_until, unixepoch() AS now
     FROM sessions s JOIN users u ON u.id = s.user_id
     WHERE s.token = ? AND s.created_at > unixepoch() - ?
     """
@@ -31,6 +31,7 @@ priv fn load_session(token: str, max_age: i64) -> Option<Session> needs { Db } f
         token: token.clone(),
         user: row.int("user_id"),
         name: row.text("name"),
+        username: if row.is_null("username") { .None } else { .Some(row.text("username")) },
         open_until: row.int("open_until"),
         now: row.int("now"),
     })
