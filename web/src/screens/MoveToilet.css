@@ -1,0 +1,9 @@
+.move-toilet {
+  height: 100%;
+  padding-top: 24px;
+  background: linear-gradient(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.28)), #c9d6e8;
+}
+
+.move-toilet .place {
+  border-radius: 38px 38px 0 0;
+}

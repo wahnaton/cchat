@@ -1,0 +1,17 @@
+.face {
+  display: flex;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 24%, #fff 30%, #e6edf7 100%);
+  box-shadow:
+    0 0 0 1px var(--brass),
+    inset 0 0 0 calc(var(--size) * 0.075) #fff,
+    inset 0 0 0 calc(var(--size) * 0.075 + 1px) var(--blue),
+    0 3px 8px rgb(18 45 110 / 0.22);
+  color: var(--blue);
+  font: 600 calc(var(--size) * 0.42) / 1 var(--serif);
+}

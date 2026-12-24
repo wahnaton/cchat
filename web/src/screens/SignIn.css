@@ -1,0 +1,40 @@
+.sign-in {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 40px;
+}
+
+.sign-in .plate {
+  margin-top: auto;
+}
+
+.sign-in h1 {
+  margin-top: 34px;
+  color: var(--title);
+  font: 600 44px/50px var(--serif);
+}
+
+.sign-in p {
+  margin: 6px 0 auto;
+  color: var(--secondary);
+}
+
+.sign-in form {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+}
+
+.sign-in input {
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 27px;
+  text-align: center;
+}
+
+.sign-in input::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}

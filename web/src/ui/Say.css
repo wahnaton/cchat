@@ -1,0 +1,28 @@
+.say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 36px;
+  text-align: center;
+}
+
+.say h2 {
+  margin-top: 22px;
+  color: var(--title);
+  font: 600 28px/34px var(--serif);
+  letter-spacing: 0.38px;
+}
+
+.say p {
+  margin-top: 8px;
+  color: var(--secondary);
+  text-wrap: balance;
+}
+
+.centered {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
