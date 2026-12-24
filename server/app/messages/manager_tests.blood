@@ -1,0 +1,29 @@
+namespace cchat
+
+const READER: Session = Session { token: "token", user: 1, name: "Ada", open_until: 101, now: 100 }
+
+priv fn page_of(ids: Vec<i64>) -> Vec<Message> {
+    [Message { id, sender: 2, kind: "text", content: "hi", sent_at: 0 } for id in ids]
+}
+
+test "only a page with something new is marked read, up to its newest message" {
+    provide { artery.Testing, Db.Memory } {
+        mark_new_read(READER, 7, 5, [])?
+        mark_new_read(READER, 7, 5, page_of([3, 4]))?
+        mark_new_read(READER, 7, 5, page_of([4, 5]))?
+        assert artery.D1Control.log().is_empty()
+        mark_new_read(READER, 7, 5, page_of([5, 6]))?
+        let writes = artery.D1Control.log()
+        assert writes.len() == 1
+        assert writes[0].starts_with("UPDATE chat_members")
+        assert writes[0].ends_with("[6, 7, 1]")
+    }
+}
+
+test "a stranger is refused before any message is loaded" {
+    provide { artery.Testing, Db.Memory } {
+        let status = try { let _ = read_messages(READER, 7, .None)?; 200 } catch { Problem { status, .. } => status }
+        assert status == 404
+        assert artery.D1Control.log() == ["$FIND_LAST_READ [7, 1]"]
+    }
+}
