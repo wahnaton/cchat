@@ -83,7 +83,9 @@ test('leaving the toilet locks and forgets the messages', async () => {
   await start()
   expect(useStore.getState()).toMatchObject({ lock: 'open', conversation })
   answer = { open: false, seconds: 0, vague: false }
-  await vi.advanceTimersByTimeAsync(5000)
+  await vi.advanceTimersByTimeAsync(19_999)
+  expect(useStore.getState().lock).toBe('open')
+  await vi.advanceTimersByTimeAsync(1)
   expect(useStore.getState()).toMatchObject({ lock: 'away', conversation: undefined })
 })
 
@@ -109,14 +111,14 @@ test('no location reading counts as vague, but does not close an open lock early
   locate = located
   await vi.advanceTimersByTimeAsync(5000)
   locate = failing(TIMEOUT)
-  await vi.advanceTimersByTimeAsync(5000)
+  await vi.advanceTimersByTimeAsync(20_000)
   expect(useStore.getState().lock).toBe('open')
 })
 
-test('refusing location locks at once, and allowing it again recovers', async () => {
+test('refusing location locks at the next check, and allowing it again recovers', async () => {
   await start()
   locate = failing(PERMISSION_DENIED)
-  await vi.advanceTimersByTimeAsync(5000)
+  await vi.advanceTimersByTimeAsync(20_000)
   expect(useStore.getState()).toMatchObject({ lock: 'refused', conversation: undefined })
   locate = located
   await vi.advanceTimersByTimeAsync(5000)
