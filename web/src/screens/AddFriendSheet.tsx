@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createInvite } from '../state/api.ts'
 import { inviteLink, replaceRoute } from '../state/route.ts'
 import { report } from '../state/store.ts'
-import { RoundButton, WideButton } from '../ui/buttons.tsx'
+import { WideButton } from '../ui/buttons.tsx'
 import { Icon } from '../ui/Icon.tsx'
+import { Sheet } from '../ui/Sheet.tsx'
 import './AddFriendSheet.css'
 import { FriendSearch } from './FriendSearch.tsx'
 
@@ -14,12 +15,10 @@ const close = () => {
 }
 
 export const AddFriendSheet = ({ username }: { username: string }) => {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [link, setLink] = useState<string>()
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
-    dialog.current?.showModal()
     createInvite().then(({ code }) => {
       setLink(inviteLink(code))
     }, report)
@@ -35,9 +34,7 @@ export const AddFriendSheet = ({ username }: { username: string }) => {
   }
 
   return (
-    <dialog ref={dialog} className="sheet glass" aria-labelledby="add-friend-title" onClose={close}>
-      <RoundButton icon="close" label="Close" look="flat" onClick={close} />
-      <h2 id="add-friend-title">Add a Friend</h2>
+    <Sheet title="Add a Friend" onClose={close}>
       <p>You’re @{username}</p>
       <FriendSearch />
       <p>Not on CrapChat yet? Send them your link.</p>
@@ -46,6 +43,6 @@ export const AddFriendSheet = ({ username }: { username: string }) => {
         <Icon name="share" />
         {copied ? 'Link Copied' : 'Share Link'}
       </WideButton>
-    </dialog>
+    </Sheet>
   )
 }

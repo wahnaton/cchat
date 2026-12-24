@@ -29,6 +29,9 @@ export const sentAt = (seconds: number, now: Date) => {
 export const startsNewTime = (message: Message, previous: Message | undefined) =>
   !previous || message.sent_at - previous.sent_at >= HOUR_SECONDS
 
+export const nextMoveAfter = (move: Date) =>
+  dateOf(move.getTime() / 1000 + YEAR_SECONDS).toLocaleDateString('en-US', { dateStyle: 'long' })
+
 export type ToiletMove =
   | { kind: 'fix'; until: string }
   | { kind: 'change' }

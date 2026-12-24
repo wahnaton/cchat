@@ -1,0 +1,9 @@
+.sheet .confirm-move {
+  margin: 6px 8px 20px;
+  text-wrap: balance;
+}
+
+.confirm-move strong {
+  color: var(--ink);
+  font-weight: 600;
+}

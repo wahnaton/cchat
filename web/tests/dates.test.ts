@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { sentAt, toiletMove } from '../src/state/dates.ts'
+import { nextMoveAfter, sentAt, toiletMove } from '../src/state/dates.ts'
 
 const now = new Date(2026, 11, 24, 21, 30)
 const seconds = (...parts: [number, number, number, number, number]) =>
@@ -22,4 +22,8 @@ test.each([
   ['a year old', seconds(2025, 11, 24, 21, 30), { kind: 'change' }],
 ])('a toilet that is %s', (_, changedAt, move) => {
   expect(toiletMove(changedAt, now)).toEqual(move)
+})
+
+test('a move now allows the next one a year later, with the year spelled out', () => {
+  expect(nextMoveAfter(now)).toBe('December 24, 2027')
 })
