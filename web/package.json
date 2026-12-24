@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "vite --mode demo",
     "build": "npm run format && npm run lint && npm test && vite build",
     "lint": "oxlint --deny-warnings",
     "preview": "vite preview",
