@@ -47,7 +47,7 @@ test.each(['/me', '/chats', '/chats/1/messages', '/toilets/home', '/chats?after=
 )
 
 test.each(['/', '/menu', '/chatsworth'])('serves %s from the web app', async (path) => {
-  expect(await get(path)).toContain('<title>CrapChat</title>')
+  expect(await get(path)).toContain('<title>CrapChat: The “Number 2” app</title>')
 })
 
 test('leaves the pretend location out of the normal app', async () => {
