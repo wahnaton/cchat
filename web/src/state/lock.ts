@@ -4,6 +4,7 @@ import { readLocation } from './location.ts'
 import { report, setLock, useStore } from './store.ts'
 
 const CHECK_EVERY_MS = 5000
+const CHECK_EVERY_MS_WHILE_OPEN = 20_000
 
 let expiry: ReturnType<typeof setTimeout> | undefined
 let last: SentCheck | undefined
@@ -59,7 +60,9 @@ export const keepCheckingLocation = () => {
     checking = true
     await check(() => stopped)
     checking = false
-    if (!stopped) next = setTimeout(() => void run(), CHECK_EVERY_MS)
+    if (stopped) return
+    const isOpen = useStore.getState().lock === 'open'
+    next = setTimeout(() => void run(), isOpen ? CHECK_EVERY_MS_WHILE_OPEN : CHECK_EVERY_MS)
   }
   const wake = () => void run()
   const sendAgain = () => {
