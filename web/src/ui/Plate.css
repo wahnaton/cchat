@@ -1,0 +1,10 @@
+.plate {
+  display: block;
+  overflow: visible;
+  color: var(--blue);
+  filter: drop-shadow(0 14px 18px rgb(18 45 110 / 0.26));
+}
+
+.plate text {
+  font: 600 62px var(--serif);
+}
