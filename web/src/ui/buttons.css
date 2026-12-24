@@ -32,3 +32,9 @@
   border-radius: 27px;
   font-weight: 600;
 }
+
+.say + .wide-button {
+  width: fit-content;
+  margin: 26px auto 0;
+  padding: 0 28px;
+}
