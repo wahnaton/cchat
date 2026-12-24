@@ -17,6 +17,7 @@ const close = () => {
 export const AddFriendSheet = ({ username }: { username: string }) => {
   const [link, setLink] = useState<string>()
   const [copied, setCopied] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     createInvite().then(({ code }) => {
@@ -25,12 +26,16 @@ export const AddFriendSheet = ({ username }: { username: string }) => {
   }, [])
 
   const share = async (url: string) => {
-    if (canShare) {
-      await navigator.share({ url }).catch(() => undefined)
-      return
+    try {
+      if (canShare) {
+        await navigator.share({ url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setFailed(true)
     }
-    await navigator.clipboard.writeText(url)
-    setCopied(true)
   }
 
   return (
@@ -38,7 +43,7 @@ export const AddFriendSheet = ({ username }: { username: string }) => {
       <p>You’re @{username}</p>
       <FriendSearch />
       <p>Not on CrapChat yet? Send them your link.</p>
-      <p className="invite-link">{link?.replace(/^https?:\/\//, '')}</p>
+      {failed && <p className="invite-link">{link}</p>}
       <WideButton disabled={!link} onClick={() => link && void share(link)}>
         <Icon name="share" />
         {copied ? 'Link Copied' : 'Share Link'}
