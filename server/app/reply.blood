@@ -1,0 +1,26 @@
+namespace cchat
+
+pub struct Problem {
+    pub status: u16
+    pub message: str
+}
+
+@derive(std.Json)
+struct ProblemBody { error: str }
+
+impl artery.Fail for Problem {
+    fn response(e: Self) -> artery.Response {
+        if e.status == 500 { return artery.Response.server_error(e.message) }
+        reply(e.status, ProblemBody { error: e.message.clone() })
+    }
+}
+
+priv fn problem(status: u16, message: str) -> Problem {
+    Problem { status, message: message.clone() }
+}
+
+priv fn reply<T: std.Json>(status: u16, body: T) -> artery.Response {
+    let res = artery.Response.json(status, std.json.encode<T>(body))
+    res.headers.set("cache-control", "no-store")
+    res
+}

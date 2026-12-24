@@ -1,0 +1,46 @@
+namespace cchat.rules
+
+const VAGUEST_USABLE_METERS: f64 = 50.0
+const PRECISE_METERS: f64 = 15.0
+const PRECISE_RADIUS_METERS: f64 = 15.0
+const WEAK_RADIUS_METERS: f64 = 30.0
+const METERS_PER_DEGREE: f64 = 111320.0
+const RADIANS_PER_DEGREE: f64 = 0.017453292519943295
+const COSINE_TERMS: u64 = 7
+
+@derive(Copy)
+pub struct Spot { pub lat: f64, pub lon: f64 }
+
+@derive(Copy, Eq)
+pub enum Reading { Near, Away, Vague }
+
+pub fn Spot.is_on_earth(spot: Spot) -> bool {
+    spot.lat >= -90.0 && spot.lat <= 90.0 && spot.lon >= -180.0 && spot.lon <= 180.0
+}
+
+pub fn read_location(phone: Spot, accuracy_meters: f64, toilet: Spot) -> Reading {
+    if accuracy_meters > VAGUEST_USABLE_METERS { return .Vague }
+    let radius = if accuracy_meters <= PRECISE_METERS { PRECISE_RADIUS_METERS } else { WEAK_RADIUS_METERS }
+    if meters_apart_squared(phone, toilet) <= radius * radius { .Near } else { .Away }
+}
+
+priv fn meters_apart_squared(a: Spot, b: Spot) -> f64 {
+    let north = (a.lat - b.lat) * METERS_PER_DEGREE
+    let east = degrees_east(a.lon - b.lon) * METERS_PER_DEGREE * cosine(a.lat * RADIANS_PER_DEGREE)
+    north * north + east * east
+}
+
+priv fn degrees_east(difference: f64) -> f64 {
+    if difference > 180.0 { difference - 360.0 } else if difference < -180.0 { difference + 360.0 } else { difference }
+}
+
+priv fn cosine(radians: f64) -> f64 {
+    let term = 1.0
+    let sum = 1.0
+    for i in 1..=COSINE_TERMS {
+        let n = (2 * i).to_f64()
+        term = -term * radians * radians / (n * (n - 1.0))
+        sum += term
+    }
+    sum
+}

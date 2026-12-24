@@ -1,0 +1,35 @@
+namespace cchat.rules
+
+const HOME: Spot = Spot { lat: 33.4484, lon: -112.074 }
+
+priv fn north_of_home(meters: f64) -> Spot {
+    Spot { lat: HOME.lat + meters / 111320.0, lon: HOME.lon }
+}
+
+test "a precise reading opens within 15 meters" {
+    assert read_location(north_of_home(11.0), 5.0, HOME) == Reading.Near
+    assert read_location(north_of_home(22.0), 5.0, HOME) == Reading.Away
+}
+
+test "a weaker reading opens within 30 meters" {
+    assert read_location(north_of_home(22.0), 40.0, HOME) == Reading.Near
+    assert read_location(north_of_home(33.0), 40.0, HOME) == Reading.Away
+}
+
+test "a vague reading says nothing, even on the spot" {
+    assert read_location(HOME, 51.0, HOME) == Reading.Vague
+}
+
+test "degrees east cover less ground near the poles" {
+    let equator = Spot { lat: 0.0, lon: 0.0 }
+    let oslo = Spot { lat: 60.0, lon: 0.0 }
+    assert read_location(Spot { lon: 0.0002, ..equator }, 5.0, equator) == Reading.Away
+    assert read_location(Spot { lon: 0.0002, ..oslo }, 5.0, oslo) == Reading.Near
+}
+
+test "a toilet on the date line can be reached from both sides" {
+    let west = Spot { lat: 0.0, lon: 179.99995 }
+    let east = Spot { lat: 0.0, lon: -179.99995 }
+    assert read_location(west, 5.0, east) == Reading.Near
+    assert read_location(east, 5.0, west) == Reading.Near
+}

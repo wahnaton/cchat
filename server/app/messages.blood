@@ -1,0 +1,59 @@
+namespace cchat
+
+const PAGE_SIZE: i64 = 50
+const MAX_MESSAGE_BYTES: u64 = 8000
+
+@derive(std.Json)
+pub struct Draft { pub text: str }
+
+@derive(std.Json)
+struct Message { id: i64, sender: i64, kind: str, content: str, sent_at: i64 }
+
+priv fn read_messages(s: Session, chat: i64, before: Option<i64>) -> artery.Response needs { Db } fails { Problem } {
+    must_be_member(s, chat)?
+    let found = rows(
+        """
+        SELECT * FROM (
+            SELECT id, sender_id, type, content, sent_at FROM messages
+            WHERE chat_id = ?1 AND (?2 IS NULL OR id < ?2)
+            ORDER BY id DESC LIMIT ?3
+        ) ORDER BY id
+        """,
+        [int(chat), int_or_null(before), int(PAGE_SIZE)],
+    )?
+    if !found.is_empty() { mark_read(s, chat, found[found.len() - 1].int("id"))? }
+    reply(200, [Message {
+        id: m.int("id"),
+        sender: m.int("sender_id"),
+        kind: m.text("type"),
+        content: m.text("content"),
+        sent_at: m.int("sent_at"),
+    } for m in found])
+}
+
+priv fn mark_read(s: Session, chat: i64, message: i64) needs { Db } fails { Problem } {
+    run(
+        "UPDATE chat_members SET last_read_id = max(last_read_id, ?) WHERE chat_id = ? AND user_id = ?",
+        [int(message), int(chat), int(s.user)],
+    )?
+}
+
+priv fn send_message(s: Session, chat: i64, draft: Draft) -> artery.Response needs { Db, Inbox } fails { Problem } {
+    must_be_member(s, chat)?
+    if draft.text.trim().is_empty() { fail problem(400, "A message can't be empty.") }
+    if draft.text.len() > MAX_MESSAGE_BYTES { fail problem(400, "That message is too long.") }
+    let sent = one_row(
+        "INSERT INTO messages (chat_id, sender_id, content) VALUES (?, ?, ?) RETURNING id, sent_at",
+        [int(chat), int(s.user), text(draft.text)],
+    )?
+    let missed = try { tell_others(s, chat)?; "" } catch { Problem { message, .. } => message }
+    let res = reply(201, Message {
+        id: sent.int("id"),
+        sender: s.user,
+        kind: "text",
+        content: draft.text.clone(),
+        sent_at: sent.int("sent_at"),
+    })
+    res.log = missed
+    res
+}
