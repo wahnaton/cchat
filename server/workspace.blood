@@ -1,0 +1,1 @@
+Workspace { members: ["app", "app/rules", ".artery/artery", ".artery/artery_host", ".artery/worker"] }

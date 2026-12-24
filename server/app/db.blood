@@ -1,0 +1,42 @@
+namespace cchat
+
+@derive(artery.D1) @artery.binding("DB")
+pub service Db {
+    fn query(sql: str, params: Vec<artery.Value>) -> Vec<artery.Row> fails { artery.BindingError };
+    fn run(sql: str, params: Vec<artery.Value>) -> artery.D1Run fails { artery.BindingError };
+}
+
+priv fn rows(sql: str, params: Vec<artery.Value>) -> Vec<artery.Row> needs { Db } fails { Problem } {
+    try { Db.query(sql, params)? } catch { e => fail problem(500, "database: ${e.reason}") }
+}
+
+priv fn first_row(sql: str, params: Vec<artery.Value>) -> Option<artery.Row> needs { Db } fails { Problem } {
+    rows(sql, params)?.get_cloned(0)
+}
+
+priv fn one_row(sql: str, params: Vec<artery.Value>) -> artery.Row needs { Db } fails { Problem } {
+    let .Some(row) = first_row(sql, params)? else { fail problem(500, "database: no row from $sql") }
+    row
+}
+
+priv fn run(sql: str, params: Vec<artery.Value>) needs { Db } fails { Problem } {
+    let _ = try { Db.run(sql, params)? } catch { e => fail problem(500, "database: ${e.reason}") }
+}
+
+priv fn int(value: i64) -> artery.Value { artery.Value.Int { value } }
+
+priv fn real(value: f64) -> artery.Value { artery.Value.Real { value } }
+
+priv fn text(value: str) -> artery.Value { artery.Value.Text { value: value.clone() } }
+
+priv fn int_or_null(value: Option<i64>) -> artery.Value {
+    if value is .Some(v) { int(v) } else { artery.Value.Null }
+}
+
+priv fn read_real(row: artery.Row, column: str) -> f64 {
+    match row.get(column) {
+        artery.Value.Real { value } => value,
+        artery.Value.Int { value } => value.to_f64(),
+        _ => 0.0,
+    }
+}

@@ -1,0 +1,26 @@
+namespace cchat
+
+@derive(std.Json)
+struct Chat { id: i64, friend: str, unread: i64 }
+
+priv fn list_chats(s: Session) -> artery.Response needs { Db } fails { Problem } {
+    let found = rows(
+        """
+        SELECT mine.chat_id, u.name AS friend,
+            (SELECT count(*) FROM messages m
+             WHERE m.chat_id = mine.chat_id AND m.id > mine.last_read_id AND m.sender_id <> mine.user_id) AS unread
+        FROM chat_members mine
+        JOIN chat_members theirs ON theirs.chat_id = mine.chat_id AND theirs.user_id <> mine.user_id
+        JOIN users u ON u.id = theirs.user_id
+        WHERE mine.user_id = ?
+        ORDER BY (SELECT max(id) FROM messages m WHERE m.chat_id = mine.chat_id) DESC, mine.chat_id DESC
+        """,
+        [int(s.user)],
+    )?
+    reply(200, [Chat { id: c.int("chat_id"), friend: c.text("friend"), unread: c.int("unread") } for c in found])
+}
+
+priv fn must_be_member(s: Session, chat: i64) needs { Db } fails { Problem } {
+    let member = first_row("SELECT 1 FROM chat_members WHERE chat_id = ? AND user_id = ?", [int(chat), int(s.user)])?
+    if member.is_none() { fail problem(404, "No such chat.") }
+}

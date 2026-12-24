@@ -1,0 +1,40 @@
+namespace cchat
+
+priv fn sign_in_until(open_until: i64, now: i64) needs { artery.D1Control } {
+    let columns: Vec<str> = ["user_id", "name", "open_until", "now"]
+    artery.D1Control.answer(FIND_SESSION, [artery.Row { columns, values: [int(1), text("Ada"), int(open_until), int(now)] }])
+}
+
+priv fn signed_in(method: str, path: str, body: str) -> artery.Request {
+    let req = artery.Request { method: method.clone(), url: "http://localhost$path", body: std.bytes.of_str(body) }
+    req.headers.set("cookie", "sid=token")
+    req
+}
+
+test "messages can't be read or sent once the lock closes" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(100, 100)
+        assert App.handle(signed_in("GET", "/chats/1/messages", "")).status == 403
+        assert App.handle(signed_in("POST", "/chats/1/messages", "{\"text\":\"hi\"}")).status == 403
+    }
+}
+
+test "an open lock still keeps out people who aren't in the chat" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(101, 100)
+        assert App.handle(signed_in("GET", "/chats/1/messages", "")).status == 404
+        assert App.handle(signed_in("POST", "/chats/1/messages", "{\"text\":\"hi\"}")).status == 404
+    }
+}
+
+test "only being near a toilet opens the lock" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(0, 100)
+        let columns: Vec<str> = ["place", "lat", "lon", "changed_at"]
+        artery.D1Control.answer(FIND_TOILETS, [artery.Row { columns, values: [text("home"), real(32.7157), real(-117.1611), int(0)] }])
+        let near = App.handle(signed_in("POST", "/location-checks", "{\"lat\":32.7157,\"lon\":-117.1611,\"accuracy\":10.0}"))
+        let away = App.handle(signed_in("POST", "/location-checks", "{\"lat\":32.7273,\"lon\":-117.1611,\"accuracy\":10.0}"))
+        assert near.text_body().contains("\"open\":true")
+        assert away.text_body().contains("\"open\":false")
+    }
+}

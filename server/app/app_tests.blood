@@ -1,0 +1,16 @@
+namespace cchat
+
+test "signed-out requests are refused" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        for path in ["/me", "/chats", "/chats/1/messages", "/events"] {
+            assert App.handle(artery.Request.of("GET", path)).status == 401
+        }
+    }
+}
+
+test "sign-in by name is off by default" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        let sign_in = artery.Request { method: "POST", url: "http://localhost/sessions", body: b"{\"name\":\"Ada\"}" }
+        assert App.handle(sign_in).status == 501
+    }
+}
