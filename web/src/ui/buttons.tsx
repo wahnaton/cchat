@@ -1,0 +1,34 @@
+import type { ComponentProps } from 'react'
+import './buttons.css'
+import { Icon, type IconName } from './Icon.tsx'
+
+type Look = 'glass' | 'primary' | 'flat'
+
+interface RoundProps {
+  icon: IconName
+  label: string
+  look?: Look
+}
+
+export const RoundButton = ({
+  icon,
+  label,
+  look = 'glass',
+  ...props
+}: RoundProps & ComponentProps<'button'>) => (
+  <button type="button" className={`round-button ${look}`} aria-label={label} {...props}>
+    <Icon name={icon} />
+  </button>
+)
+
+export const RoundLink = ({ icon, label, href }: RoundProps & { href: string }) => (
+  <a className="round-button glass" aria-label={label} href={href}>
+    <Icon name={icon} />
+  </a>
+)
+
+export const WideButton = ({ children, ...props }: ComponentProps<'button'>) => (
+  <button type="button" className="wide-button primary" {...props}>
+    {children}
+  </button>
+)

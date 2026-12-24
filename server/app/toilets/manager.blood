@@ -34,5 +34,5 @@ priv fn check_location_now(s: Session, at: Location) -> Lock needs { Db } fails 
     ]
     let seconds = if readings.contains(.Near) { OPEN_SECONDS } else if readings.contains(.Vague) { seconds_open(s) } else { 0 }
     if seconds != seconds_open(s) { set_open_until(s.token, s.now + seconds)? }
-    Lock { open: seconds > 0, seconds }
+    Lock { open: seconds > 0, seconds, vague: readings.contains(.Vague) }
 }
