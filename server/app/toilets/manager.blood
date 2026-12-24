@@ -32,7 +32,9 @@ priv fn check_location_now(s: Session, at: Location) -> Lock needs { Db } fails 
         cchat.rules.read_location(phone, at.accuracy, cchat.rules.Spot { lat: t.lat, lon: t.lon })
         for t in load_toilets(s.user)?
     ]
-    let seconds = if readings.contains(.Near) { OPEN_SECONDS } else if readings.contains(.Vague) { seconds_open(s) } else { 0 }
-    set_open_until(s.token, s.now + seconds)?
-    Lock { open: seconds > 0, seconds, vague: readings.contains(.Vague) }
+    let near = readings.contains(.Near)
+    let vague = readings.contains(.Vague)
+    let seconds = if near { OPEN_SECONDS } else if vague { seconds_open(s) } else { 0 }
+    if near || (!vague && seconds_open(s) > 0) { set_open_until(s.token, s.now + seconds)? }
+    Lock { open: seconds > 0, seconds, vague }
 }

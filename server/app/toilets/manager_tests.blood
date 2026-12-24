@@ -1,0 +1,63 @@
+namespace cchat
+
+const AT_HOME: str = "{\"lat\":33.4484,\"lon\":-112.074,\"accuracy\":10.0}"
+const FAR_AWAY: str = "{\"lat\":33.46,\"lon\":-112.074,\"accuracy\":10.0}"
+const TOO_VAGUE: str = "{\"lat\":33.4484,\"lon\":-112.074,\"accuracy\":80.0}"
+
+priv fn check_from_home_owner(body: str) -> str needs { App, artery.RequestData, artery.D1Control } {
+    let columns: Vec<str> = ["place", "lat", "lon", "changed_at"]
+    artery.D1Control.answer(FIND_TOILETS, [artery.Row { columns, values: [text("home"), real(33.4484), real(-112.074), int(0)] }])
+    App.handle(signed_in("POST", "/location-checks", body)).text_body()
+}
+
+priv fn lock_writes() -> Vec<str> needs { artery.D1Control } {
+    [ran.clone() for ran in artery.D1Control.log() if ran.starts_with("UPDATE sessions")]
+}
+
+test "arriving at a toilet opens the lock" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(0, 100)
+        assert check_from_home_owner(AT_HOME) == "{\"open\":true,\"seconds\":60,\"vague\":false}"
+        let writes = lock_writes()
+        assert writes.len() == 1
+        assert writes[0].contains("[160, ")
+    }
+}
+
+test "being near a toilet always extends the lock" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(130, 100)
+        assert check_from_home_owner(AT_HOME) == "{\"open\":true,\"seconds\":60,\"vague\":false}"
+        let writes = lock_writes()
+        assert writes.len() == 1
+        assert writes[0].contains("[160, ")
+    }
+}
+
+test "leaving a toilet closes an open lock" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(130, 100)
+        assert check_from_home_owner(FAR_AWAY) == "{\"open\":false,\"seconds\":0,\"vague\":false}"
+        let writes = lock_writes()
+        assert writes.len() == 1
+        assert writes[0].contains("[100, ")
+    }
+}
+
+test "staying away from toilets writes nothing" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(100, 100)
+        assert check_from_home_owner(FAR_AWAY) == "{\"open\":false,\"seconds\":0,\"vague\":false}"
+        assert lock_writes().is_empty()
+    }
+}
+
+test "a vague location keeps the lock as it was and writes nothing" {
+    provide { artery.Testing, Db.Memory, Inbox.Live, App.Live } {
+        sign_in_until(130, 100)
+        assert check_from_home_owner(TOO_VAGUE) == "{\"open\":true,\"seconds\":30,\"vague\":true}"
+        sign_in_until(0, 100)
+        assert check_from_home_owner(TOO_VAGUE) == "{\"open\":false,\"seconds\":0,\"vague\":true}"
+        assert lock_writes().is_empty()
+    }
+}
