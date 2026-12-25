@@ -45,6 +45,17 @@ const shapes = {
       />
     </>
   ),
+  search: (
+    <>
+      <path
+        d="M16 16l4.5 4.5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </>
+  ),
   send: (
     <>
       <path
