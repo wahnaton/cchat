@@ -4,6 +4,7 @@ import type { Place } from './api.ts'
 export type Route =
   | { name: 'chats' }
   | { name: 'invite' }
+  | { name: 'compose' }
   | { name: 'chat'; id: number }
   | { name: 'profile' }
   | { name: 'toilet'; place: Place }
@@ -15,6 +16,8 @@ export const pathTo = (route: Route) => {
       return '#/'
     case 'invite':
       return '#/invite'
+    case 'compose':
+      return '#/new'
     case 'chat':
       return `#/chats/${String(route.id)}`
     case 'profile':
@@ -28,6 +31,7 @@ export const pathTo = (route: Route) => {
 
 export const parseRoute = (hash: string): Route => {
   const [, section, detail] = hash.split('/')
+  if (section === 'new') return { name: 'compose' }
   if (section === 'profile') return { name: 'profile' }
   if (section === 'toilets' && (detail === 'home' || detail === 'work')) {
     return { name: 'toilet', place: detail }

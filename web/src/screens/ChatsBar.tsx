@@ -1,3 +1,5 @@
+import { pathTo } from '../state/route.ts'
+import { RoundLink } from '../ui/buttons.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import './ChatsBar.css'
 
@@ -25,5 +27,11 @@ export const ChatsBar = ({ typed, onType }: Props) => (
         }}
       />
     </search>
+    <RoundLink
+      icon="compose"
+      label="New message"
+      look="glass solid"
+      href={pathTo({ name: 'compose' })}
+    />
   </div>
 )

@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import './buttons.css'
 import { Icon, type IconName } from './Icon.tsx'
 
-type Look = 'glass' | 'primary' | 'flat'
+type Look = 'glass' | 'glass solid' | 'primary' | 'flat'
 
 interface RoundProps {
   icon: IconName
@@ -24,9 +24,10 @@ export const RoundButton = ({
 export const RoundLink = ({
   icon,
   label,
+  look = 'glass',
   ...props
-}: Omit<RoundProps, 'look'> & ComponentProps<'a'>) => (
-  <a className="round-button glass" aria-label={label} {...props}>
+}: RoundProps & ComponentProps<'a'>) => (
+  <a className={`round-button ${look}`} aria-label={label} {...props}>
     <Icon name={icon} />
   </a>
 )
