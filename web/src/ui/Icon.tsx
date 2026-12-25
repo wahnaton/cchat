@@ -45,6 +45,18 @@ const shapes = {
       />
     </>
   ),
+  compose: (
+    <>
+      <path
+        d="M12.5 4.5H7A2.8 2.8 0 0 0 4.2 7.3V17A2.8 2.8 0 0 0 7 19.8h9.7a2.8 2.8 0 0 0 2.8-2.8v-5.5M10 14.2l.6-2.7 8.3-8.3a1.4 1.4 0 0 1 2 0 1.4 1.4 0 0 1 0 2l-8.3 8.4z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
   search: (
     <>
       <path

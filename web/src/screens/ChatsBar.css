@@ -31,3 +31,8 @@
   color: var(--secondary);
   opacity: 1;
 }
+
+.chats-bar .round-button {
+  width: 48px;
+  height: 48px;
+}

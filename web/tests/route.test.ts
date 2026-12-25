@@ -4,6 +4,7 @@ import { parseRoute, pathTo, type Route } from '../src/state/route.ts'
 test.each<Route>([
   { name: 'chats' },
   { name: 'invite' },
+  { name: 'compose' },
   { name: 'chat', id: 12 },
   { name: 'profile' },
   { name: 'toilet', place: 'work' },

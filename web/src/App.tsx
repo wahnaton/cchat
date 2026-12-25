@@ -5,6 +5,7 @@ import { Chat } from './screens/Chat.tsx'
 import { Chats } from './screens/Chats.tsx'
 import { LocationOff } from './screens/LocationOff.tsx'
 import { MoveToilet } from './screens/MoveToilet.tsx'
+import { NewMessageSheet } from './screens/NewMessageSheet.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
 import { PickUsername } from './screens/PickUsername.tsx'
 import { ProfileSheet } from './screens/ProfileSheet.tsx'
@@ -32,11 +33,13 @@ const SignedIn = ({ me }: { me: Me }) => {
       return <MoveToilet key={route.place} place={route.place} toilets={me.toilets} />
     case 'chats':
     case 'invite':
+    case 'compose':
     case 'profile':
       return (
         <>
           <Chats me={me.id} />
           {route.name === 'invite' && <AddFriendSheet username={me.username} />}
+          {route.name === 'compose' && <NewMessageSheet />}
           {route.name === 'profile' && (
             <ProfileSheet id={me.id} name={me.name} username={me.username} toilets={me.toilets} />
           )}
