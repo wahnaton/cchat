@@ -1,23 +1,16 @@
 .toilet-row {
-  height: 76px;
-}
-
-.toilet-row strong {
-  display: block;
-  font-weight: 600;
+  min-height: 76px;
 }
 
 .toilet-row .row-text > span {
   color: var(--secondary);
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.23px;
+  font: var(--subhead) var(--sans);
 }
 
 .toilet-row strong {
+  display: block;
   color: var(--ink);
-  font-size: 17px;
-  line-height: 22px;
+  font: 600 var(--body) var(--sans);
 }
 
 .toilet-row .row-text > .icon {
@@ -27,7 +20,5 @@
 .toilets-rule {
   margin: 10px 16px 0;
   color: var(--secondary);
-  font-size: 13px;
-  line-height: 18px;
-  letter-spacing: -0.08px;
+  font: var(--footnote) var(--sans);
 }

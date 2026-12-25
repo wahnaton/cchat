@@ -17,7 +17,29 @@
     inset -1.5px -1.5px 1px -1px rgb(255 255 255 / 0.55), 0 6px 18px rgb(18 45 110 / 0.35),
     0 0 0 1px rgb(184 146 74 / 0.8);
   --serif: ui-serif, 'New York', 'Source Serif 4', Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
+  --pt: min(1rem / 17, 2px);
+  --title-1: calc(28 * var(--pt)) / calc(34 * var(--pt));
+  --bar-title: min(22 * var(--pt), 28px) / 44px;
+  --title-3: calc(20 * var(--pt)) / calc(25 * var(--pt));
+  --body: calc(17 * var(--pt)) / calc(22 * var(--pt));
+  --subhead: calc(15 * var(--pt)) / calc(20 * var(--pt));
+  --footnote: calc(13 * var(--pt)) / calc(18 * var(--pt));
   --column: 430px;
+}
+
+html {
+  font-size: 106.25%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@supports (font: -apple-system-body) {
+  @media (hover: none) and (pointer: coarse) {
+    html {
+      font: -apple-system-body;
+    }
+  }
 }
 
 * {
@@ -28,14 +50,7 @@ body {
   margin: 0;
   background: #e6ecf5;
   color: var(--ink);
-  font:
-    17px/22px -apple-system,
-    BlinkMacSystemFont,
-    'SF Pro Text',
-    Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: -0.43px;
+  font: var(--body) var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -52,7 +67,10 @@ input {
   background: transparent;
   color: inherit;
   font: inherit;
-  letter-spacing: inherit;
+}
+
+input {
+  font-size: max(16px, 1em);
 }
 
 button {

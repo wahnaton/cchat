@@ -37,8 +37,7 @@
 
 .sheet-bar h2 {
   color: var(--title);
-  font: 600 22px/28px var(--serif);
-  letter-spacing: -0.26px;
+  font: 600 var(--bar-title) var(--serif);
 }
 
 .sheet p {

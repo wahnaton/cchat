@@ -25,7 +25,7 @@
 .wide-button {
   display: flex;
   width: 100%;
-  height: 54px;
+  min-height: 54px;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -34,11 +34,10 @@
 }
 
 .small-button {
-  height: 44px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 22px;
-  font-size: 15px;
-  font-weight: 600;
+  font: 600 var(--subhead) var(--sans);
 }
 
 .say + .wide-button {

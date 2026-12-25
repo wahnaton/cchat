@@ -7,7 +7,7 @@
   justify-content: center;
   gap: 18px;
   color: var(--title);
-  font: 400 20px/26px var(--serif);
+  font: 400 var(--title-3) var(--serif);
   pointer-events: none;
   animation: appear 0.3s 0.3s backwards;
 }

@@ -35,9 +35,7 @@
   align-self: center;
   margin: 8px 0 14px;
   color: var(--secondary);
-  font-size: 13px;
-  line-height: 18px;
-  letter-spacing: -0.08px;
+  font: var(--footnote) var(--sans);
 }
 
 .bubble {

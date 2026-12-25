@@ -1,6 +1,6 @@
 .requests-title {
   margin: 20px 0 8px 4px;
   color: var(--title);
-  font: 600 17px/22px var(--serif);
+  font: 600 var(--body) var(--serif);
   text-align: left;
 }

@@ -1,14 +1,18 @@
+li .row-text:has(.person) {
+  flex-wrap: wrap;
+}
+
 .person {
   display: grid;
   min-width: 0;
+  flex: 1 1 calc(64 * var(--pt));
   text-align: left;
 }
 
 .person-username {
   overflow: hidden;
   color: var(--secondary);
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--subhead) var(--sans);
   text-overflow: ellipsis;
 }
 
@@ -16,7 +20,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   color: var(--secondary);
-  font-size: 15px;
+  font: var(--subhead) var(--sans);
 }

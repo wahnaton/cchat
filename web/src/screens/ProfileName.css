@@ -10,13 +10,13 @@
   position: relative;
   min-width: 0;
   color: var(--title);
-  font: 600 28px/42px var(--serif);
-  letter-spacing: 0.38px;
+  font: 600 var(--title-1) var(--serif);
 }
 
 .name-field span {
   display: block;
-  height: 42px;
+  height: calc(34 * var(--pt) + 8px);
+  line-height: calc(34 * var(--pt) + 8px);
   overflow: hidden;
   padding: 0 34px;
   visibility: hidden;

@@ -13,13 +13,13 @@
 .sign-in h1 {
   margin-top: 34px;
   color: var(--title);
-  font: 600 44px/50px var(--serif);
+  font: 600 calc(44 * var(--pt)) / calc(50 * var(--pt)) var(--serif);
 }
 
 .sign-in p {
   margin: 2px 0 auto;
   color: var(--title);
-  font: 400 20px/26px var(--serif);
+  font: 400 var(--title-3) var(--serif);
 }
 
 .sign-in form {

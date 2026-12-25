@@ -10,7 +10,7 @@
   margin: 0 auto;
   align-items: center;
   gap: 12px;
-  padding: 0 22px 0 14px;
+  padding: 12px 22px 12px 14px;
   border-radius: 34px;
 }
 
@@ -30,6 +30,5 @@
 
 .notice-text span {
   color: var(--secondary);
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--subhead) var(--sans);
 }

@@ -13,7 +13,6 @@
 
 .pick-username form p {
   color: var(--secondary);
-  font-size: 15px;
-  line-height: 20px;
+  font: var(--subhead) var(--sans);
   text-align: center;
 }

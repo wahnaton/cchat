@@ -7,8 +7,7 @@
 
 .page h1 {
   color: var(--title);
-  font: 600 24px/44px var(--serif);
-  letter-spacing: 0.2px;
+  font: 600 var(--bar-title) var(--serif);
   text-align: center;
 }
 
@@ -18,9 +17,7 @@
   justify-content: center;
   gap: 6px;
   color: var(--secondary);
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: -0.23px;
+  font: var(--subhead) var(--sans);
 }
 
 .page .card {
