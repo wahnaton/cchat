@@ -20,6 +20,11 @@
   padding-left: 16px;
 }
 
+a.row:active {
+  background: var(--selected);
+  opacity: 1;
+}
+
 .row-text {
   display: flex;
   min-width: 0;

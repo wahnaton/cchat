@@ -22,7 +22,8 @@ export const Composer = ({ chat }: { chat: number }) => {
         void submit()
       }}
     >
-      <input
+      <textarea
+        rows={1}
         aria-label="Message"
         placeholder="Message"
         autoComplete="off"
@@ -32,8 +33,13 @@ export const Composer = ({ chat }: { chat: number }) => {
         onChange={(event) => {
           setText(event.target.value)
         }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          void submit()
+        }}
       />
-      <button type="submit" aria-label="Send">
+      <button type="submit" aria-label="Send" disabled={!text.trim()}>
         <Icon name="send" size={20} />
       </button>
     </form>

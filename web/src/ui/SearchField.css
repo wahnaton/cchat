@@ -1,0 +1,34 @@
+.search-field {
+  display: flex;
+  height: 48px;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 0 16px;
+  border-radius: 24px;
+  color: var(--secondary);
+}
+
+.search-field:focus-within {
+  outline: 2px solid var(--blue);
+}
+
+.search-field input {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  color: var(--ink);
+  outline: 0;
+}
+
+.search-field input::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}

@@ -45,3 +45,22 @@
   margin: 26px auto 0;
   padding: 0 28px;
 }
+
+.clear-button {
+  display: flex;
+  width: 44px;
+  min-height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-button .icon {
+  width: 20px;
+  height: 20px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: #fff;
+  opacity: 0.6;
+}

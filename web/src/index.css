@@ -61,7 +61,8 @@ p {
 }
 
 button,
-input {
+input,
+textarea {
   border: 0;
   padding: 0;
   background: transparent;
@@ -69,7 +70,8 @@ input {
   font: inherit;
 }
 
-input {
+input,
+textarea {
   font-size: max(16px, 1em);
 }
 

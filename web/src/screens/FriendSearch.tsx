@@ -3,8 +3,8 @@ import type { Person } from '../state/api.ts'
 import { requestFriend, usePeople } from '../state/friends.ts'
 import { SmallButton } from '../ui/buttons.tsx'
 import '../ui/Card.css'
-import '../ui/Field.css'
 import { PersonRow } from '../ui/PersonRow.tsx'
+import { SearchField } from '../ui/SearchField.tsx'
 import './FriendSearch.css'
 
 const Friendship = ({ person, onAsked }: { person: Person; onAsked: (person: Person) => void }) => {
@@ -27,20 +27,17 @@ export const FriendSearch = () => {
   const { people, update } = usePeople(typed)
   return (
     <search>
-      <input
-        className="field glass"
-        aria-label="Search by username"
+      <SearchField
+        label="Search by username"
         placeholder="Search by username"
-        autoCapitalize="none"
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        value={typed}
-        onChange={(event) => {
-          setTyped(event.target.value)
-        }}
+        typed={typed}
+        onType={setTyped}
       />
-      {people?.length === 0 && <p role="status">No one has that username.</p>}
+      {people?.length === 0 && (
+        <p className="nobody" role="status">
+          No one has that username.
+        </p>
+      )}
       {people && people.length > 0 && (
         <ul className="card found">
           {people.map((person) => (

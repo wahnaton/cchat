@@ -18,15 +18,15 @@
   height: calc(34 * var(--pt) + 8px);
   line-height: calc(34 * var(--pt) + 8px);
   overflow: hidden;
-  padding: 0 34px;
+  padding: 0 40px;
   visibility: hidden;
   white-space: pre;
 }
 
 .name-field input {
   position: absolute;
-  inset: 0 32px;
-  width: calc(100% - 64px);
+  inset: 0 38px;
+  width: calc(100% - 76px);
   caret-color: var(--blue);
   outline: 0;
   text-align: center;
@@ -37,21 +37,6 @@
   opacity: 0.6;
 }
 
-.edit-name > button {
-  display: flex;
-  width: 34px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  margin-left: -34px;
-}
-
-.edit-name > button .icon {
-  width: 20px;
-  height: 20px;
-  padding: 5px;
-  border-radius: 50%;
-  background: var(--secondary);
-  color: #fff;
-  opacity: 0.6;
+.edit-name .clear-button {
+  margin-left: -44px;
 }

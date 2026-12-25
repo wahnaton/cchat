@@ -61,6 +61,7 @@ const EditName = ({ name, onDone }: { name: string; onDone: () => void }) => {
       {typed && (
         <button
           type="button"
+          className="clear-button"
           aria-label="Clear name"
           onClick={() => {
             setTyped('')

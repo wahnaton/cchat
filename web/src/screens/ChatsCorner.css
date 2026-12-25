@@ -14,6 +14,7 @@
   position: absolute;
   top: -5px;
   right: -5px;
+  font: 600 min(13 * var(--pt), 15px) / 18px var(--sans);
   pointer-events: none;
 }
 
