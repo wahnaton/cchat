@@ -33,3 +33,8 @@ jobs:
           echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
       - run: npm ci
       - run: npm run build
+      - name: Integration tests
+        run: |
+          npm run dev &
+          curl -fsS --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null http://localhost:8787/health
+          npm run e2e

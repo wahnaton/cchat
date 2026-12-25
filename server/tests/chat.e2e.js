@@ -90,6 +90,7 @@ test("a new name reaches friends and survives signing in again", async () => {
 	assert.equal((await ada.call("PUT", "/me/name", { name: " Countess " })).body.name, "Countess");
 	assert.equal((await ada.call("PUT", "/me/name", { name: "  " })).status, 400);
 	assert.equal((await bob.call("GET", "/chats")).body[0].friend, "Countess");
+	assert.equal((await bob.call("GET", "/me")).body.name, bob.name);
 	const { body } = await (await signIn(ada.name)).call("GET", "/me");
 	assert.deepEqual([body.id, body.name], [ada.id, "Countess"]);
 });
@@ -154,6 +155,18 @@ test("a vague location opens nothing, and moving a toilet locks again", async ()
 	assert.equal((await ada.call("POST", "/location-checks", at(HOME))).body.open, false);
 });
 
+test("home and work can be the same spot", async () => {
+	const ada = await signIn(`Ada ${crypto.randomUUID()}`);
+	for (const place of ["home", "work"]) await ada.call("PUT", `/toilets/${place}`, HOME);
+	assert.deepEqual(
+		(await ada.call("GET", "/me")).body.toilets.map((t) => [t.place, t.lat, t.lon]),
+		[
+			["home", HOME.lat, HOME.lon],
+			["work", HOME.lat, HOME.lon],
+		],
+	);
+});
+
 test("one device at a toilet doesn't open another", async () => {
 	const { ada, run } = await friends();
 	const laptop = await signIn(`Ada ${run}`);
@@ -206,6 +219,20 @@ test("older messages load in order, before a given one", async () => {
 	await bob.call("GET", path);
 	await bob.call("GET", `${path}?before=${sent[2].id}`);
 	assert.equal((await bob.call("GET", "/chats")).body[0].unread, 0);
+});
+
+test("the chat with the newest message comes first", async () => {
+	const { ada, chat: older } = await friends();
+	const cat = await signIn(`Cat ${crypto.randomUUID()}`);
+	const { code } = (await ada.call("POST", "/invites")).body;
+	const { chat: newer } = (await cat.call("POST", "/friendships", { code })).body;
+	await ada.call("PUT", "/toilets/home", HOME);
+	await ada.call("POST", "/location-checks", at(HOME));
+	const order = async () => (await ada.call("GET", "/chats")).body.map((c) => c.id);
+	await ada.call("POST", `/chats/${newer}/messages`, { text: "hi" });
+	assert.deepEqual(await order(), [newer, older]);
+	await ada.call("POST", `/chats/${older}/messages`, { text: "hi" });
+	assert.deepEqual(await order(), [older, newer]);
 });
 
 async function named(name) {
@@ -261,6 +288,12 @@ test("a found person becomes a friend only after saying yes", async () => {
 	assert.deepEqual(await find(ada, bob.username), [[bob.id, "friends"]]);
 	assert.equal((await ask(ada, ada)).status, 400);
 	assert.equal((await ask(ada, { id: 999999999 })).status, 404);
+});
+
+test("friend requests need a username on both sides", async () => {
+	const [ada, bob] = [await named("ada"), await signIn(`Bob ${crypto.randomUUID()}`)];
+	assert.equal((await bob.call("POST", "/friend-requests", { id: ada.id })).status, 403);
+	assert.equal((await ada.call("POST", "/friend-requests", { id: bob.id })).status, 404);
 });
 
 test("an invite link settles a waiting request", async () => {
