@@ -1,0 +1,8 @@
+.sheet .delete-warning {
+  margin: 6px 8px 20px;
+  text-wrap: balance;
+}
+
+.delete-forever {
+  color: var(--red);
+}

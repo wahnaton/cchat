@@ -100,6 +100,8 @@ export const signIn = (name: string) => call('POST', '/sessions', { name })
 
 export const signOut = () => call('DELETE', '/sessions')
 
+export const deleteAccount = () => call('DELETE', '/me')
+
 export const fetchMe = async () => (await call('GET', '/me')) as Me
 
 export const saveName = async (name: string) =>

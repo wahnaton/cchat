@@ -13,3 +13,5 @@ pub struct PersonId { pub id: i64 }
 struct Person { id: i64, name: str, username: str, friendship: str }
 
 struct Requested { person: Person, missed: str }
+
+struct Deleted { id: i64, missed: str }

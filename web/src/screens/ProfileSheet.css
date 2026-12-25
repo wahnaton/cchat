@@ -26,3 +26,12 @@
   margin-top: 20px;
   color: var(--red);
 }
+
+.delete-account {
+  display: block;
+  min-height: 44px;
+  margin: 12px auto -8px;
+  padding: 0 16px;
+  color: var(--secondary);
+  font: var(--footnote) var(--sans);
+}

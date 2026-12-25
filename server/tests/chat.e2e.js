@@ -270,3 +270,51 @@ test("an invite link settles a waiting request", async () => {
 	await bob.call("POST", "/friendships", { code });
 	assert.deepEqual((await bob.call("GET", "/friend-requests")).body, []);
 });
+
+test("deleting an account erases it, its chats and its sign-ins everywhere", async () => {
+	const { ada, bob, code, chat } = await friends();
+	const [cat, dan] = await Promise.all([named("cat"), named("dan")]);
+	const { username } = cat;
+	await ada.call("PUT", "/me/username", { username: `ada_${crypto.randomUUID().slice(0, 8)}` });
+	await ada.call("POST", "/friend-requests", { id: cat.id });
+	await dan.call("POST", "/friend-requests", { id: ada.id });
+	const laptop = await signIn(ada.name);
+	for (const user of [ada, bob]) {
+		await user.call("PUT", "/toilets/home", HOME);
+		await user.call("POST", "/location-checks", at(HOME));
+		await user.call("POST", `/chats/${chat}/messages`, { text: "hi" });
+	}
+	const { chat: kept } = (
+		await dan.call("POST", "/friendships", (await bob.call("POST", "/invites")).body)
+	).body;
+	await bob.call("POST", `/chats/${kept}/messages`, { text: "still here" });
+
+	const bobs = await listen(bob);
+	const deleted = await ada.call("DELETE", "/me");
+	assert.deepEqual([deleted.status, deleted.cookie], [200, "sid="]);
+	assert.equal(JSON.parse(await bobs.next()).kind, "friends");
+	bobs.close();
+
+	for (const device of [ada, laptop]) assert.equal((await device.call("GET", "/me")).status, 401);
+	assert.deepEqual(
+		(await bob.call("GET", "/chats")).body.map((c) => c.id),
+		[kept],
+	);
+	assert.equal((await bob.call("GET", `/chats/${chat}/messages`)).status, 404);
+	assert.equal((await bob.call("GET", `/chats/${kept}/messages`)).body[0].content, "still here");
+	assert.equal((await bob.call("GET", `/invites/${code}`)).status, 404);
+	assert.deepEqual((await cat.call("GET", "/friend-requests")).body, []);
+	assert.equal((await cat.call("GET", "/me")).body.username, username);
+
+	const again = await signIn(ada.name);
+	const { body: me } = await again.call("GET", "/me");
+	assert.deepEqual([me.username, me.toilets], [null, []]);
+	assert.deepEqual((await again.call("GET", "/chats")).body, []);
+});
+
+test("a new account never gets a deleted one's id", async () => {
+	const name = `Ada ${crypto.randomUUID()}`;
+	const first = await signIn(name);
+	await first.call("DELETE", "/me");
+	assert.notEqual((await signIn(name)).id, first.id);
+});

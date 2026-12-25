@@ -44,6 +44,16 @@ priv fn decline_request(s: Session, id: i64) -> PersonId needs { Db } fails { Pr
     PersonId { id }
 }
 
+priv fn delete_account(s: Session) -> Deleted needs { Db, Inbox } fails { Problem } {
+    let connections = load_connections(s.user)?
+    delete_user(s.user)?
+    let missed = 0u64
+    for id in connections {
+        try { tell_friend(s, id)? } catch { artery.BindingError { .. } => missed += 1 }
+    }
+    Deleted { id: s.user, missed: if missed > 0 { "live update: $missed people missed a deletion" } else { "" } }
+}
+
 priv fn tell_friend(s: Session, id: i64) needs { Inbox } fails { artery.BindingError } {
     Inbox.notify(inbox_of(id), Waiting { kind: "friends", chat: 0, sender: s.user, from: s.name.clone(), unread: 0 })?
 }

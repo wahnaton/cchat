@@ -14,6 +14,9 @@ pub service App {
     @artery.get("/me")
     fn me(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
 
+    @artery.delete("/me")
+    fn delete_me(@artery.from(cookie) sid: Option<str>) -> artery.Response fails { Problem }
+
     @artery.put("/me/name")
     fn save_name(@artery.from(cookie) sid: Option<str>, @artery.from(json) body: Name) -> artery.Response fails { Problem }
 
@@ -79,6 +82,14 @@ pub layer App.Live: App needs { Db, Inbox, artery.Vars } {
     }
 
     fn me(sid: Option<str>) -> artery.Response fails { Problem } { reply(200, show_me(find_session(sid)?)?) }
+
+    fn delete_me(sid: Option<str>) -> artery.Response fails { Problem } {
+        let deleted = delete_account(find_session(sid)?)?
+        let res = reply(200, PersonId { id: deleted.id })
+        res.headers.set("set-cookie", session_cookie("", 0))
+        res.log = deleted.missed
+        res
+    }
 
     fn save_name(sid: Option<str>, body: Name) -> artery.Response fails { Problem } {
         reply(200, choose_name(find_session(sid)?, body)?)

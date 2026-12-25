@@ -103,15 +103,19 @@ export const rename = async (typed: string) => {
   }
 }
 
-export const signOut = async () => {
+const leaveWith = async (request: () => Promise<unknown>) => {
   try {
-    await api.signOut()
+    await request()
     replaceRoute({ name: 'chats' })
     location.reload()
   } catch (error) {
     report(error)
   }
 }
+
+export const signOut = () => leaveWith(api.signOut)
+
+export const deleteAccount = () => leaveWith(api.deleteAccount)
 
 const raiseChat = async (chat: number, unread?: number) => {
   const chats = moveToTop(get().chats ?? [], chat, unread)

@@ -59,6 +59,22 @@ priv fn delete_request(from: i64, to: i64) needs { Db } fails { Problem } {
     run("DELETE FROM friend_requests WHERE to_user = ? AND from_user = ?", [int(to), int(from)])?
 }
 
+priv fn load_connections(user: i64) -> Vec<i64> needs { Db } fails { Problem } {
+    let found = rows(
+        """
+        SELECT user_b AS id FROM friendships WHERE user_a = ?1
+        UNION SELECT user_a FROM friendships WHERE user_b = ?1
+        UNION SELECT to_user FROM friend_requests WHERE from_user = ?1
+        """,
+        [int(user)],
+    )?
+    [row.int("id") for row in found]
+}
+
+priv fn delete_user(user: i64) needs { Db } fails { Problem } {
+    run("DELETE FROM users WHERE id = ?", [int(user)])?
+}
+
 priv fn read_person(row: artery.Row) -> Person {
     Person {
         id: row.int("id"),
