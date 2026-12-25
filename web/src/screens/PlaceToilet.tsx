@@ -22,7 +22,8 @@ interface Props {
 
 export const PlaceToilet = ({ place, saved, leave, onSaved, children }: Props) => {
   const here = useStore(
-    ({ position, lock }) => position ?? (lock === 'vague' ? WHOLE_WORLD : undefined),
+    ({ position, lock }) =>
+      position ?? (lock === 'vague' || lock === 'refused' ? WHOLE_WORLD : undefined),
   )
   const [pin, setPin] = useState<Spot>()
   const [saving, setSaving] = useState(false)

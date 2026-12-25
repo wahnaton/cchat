@@ -3,7 +3,6 @@ import { AcceptInvite } from './screens/AcceptInvite.tsx'
 import { AddFriendSheet } from './screens/AddFriendSheet.tsx'
 import { Chat } from './screens/Chat.tsx'
 import { Chats } from './screens/Chats.tsx'
-import { LocationOff } from './screens/LocationOff.tsx'
 import { MoveToilet } from './screens/MoveToilet.tsx'
 import { NewMessageSheet } from './screens/NewMessageSheet.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
@@ -19,10 +18,8 @@ import { Notice } from './ui/Notice.tsx'
 
 const SignedIn = ({ me }: { me: Me }) => {
   const route = useRoute()
-  const refused = useStore((state) => state.lock === 'refused')
   useEffect(startSession, [])
 
-  if (refused) return <LocationOff />
   if (route.name === 'accept') return <AcceptInvite key={route.code} code={route.code} />
   if (!me.username) return <PickUsername id={me.id} />
   if (me.toilets.length < 2) return <Onboarding toilets={me.toilets} />

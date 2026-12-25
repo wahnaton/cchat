@@ -5,17 +5,19 @@ import { FriendFace } from '../ui/Face.tsx'
 import { Plate } from '../ui/Plate.tsx'
 import { Say } from '../ui/Say.tsx'
 import './Chat.css'
+import { LocationOff } from './LocationOff.tsx'
 import { OpenChat } from './OpenChat.tsx'
 
 const newMessages = (count: number) =>
   `${count === 0 ? 'No' : String(count)} New Message${count === 1 ? '' : 's'}`
 
 const LockedChat = ({ unread }: { unread: number }) => {
-  const vague = useStore((state) => state.lock === 'vague')
+  const lock = useStore((state) => state.lock)
+  if (lock === 'refused') return <LocationOff />
   return (
     <div className="centered">
       <Say plate={<Plate icon="lock" size={168} />} title={newMessages(unread)}>
-        {vague ? 'Can’t pin down your location.' : 'Read them when you’re at a toilet.'}
+        {lock === 'vague' ? 'Can’t pin down your location.' : 'Read them when you’re at a toilet.'}
       </Say>
     </div>
   )
