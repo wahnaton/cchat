@@ -6,6 +6,7 @@ import { WideButton } from '../ui/buttons.tsx'
 import { Icon } from '../ui/Icon.tsx'
 import { Sheet } from '../ui/Sheet.tsx'
 import './AddFriendSheet.css'
+import { FriendRequests } from './FriendRequests.tsx'
 import { FriendSearch } from './FriendSearch.tsx'
 
 const canShare: boolean = 'share' in navigator
@@ -41,6 +42,7 @@ export const AddFriendSheet = ({ username }: { username: string }) => {
   return (
     <Sheet title="Add a Friend" onClose={close}>
       <p>You’re @{username}</p>
+      <FriendRequests />
       <FriendSearch />
       <p>Not on CrapChat yet? Send them your link.</p>
       {failed && <p className="invite-link">{link}</p>}

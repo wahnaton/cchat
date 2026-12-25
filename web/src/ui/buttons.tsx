@@ -21,8 +21,12 @@ export const RoundButton = ({
   </button>
 )
 
-export const RoundLink = ({ icon, label, href }: RoundProps & { href: string }) => (
-  <a className="round-button glass" aria-label={label} href={href}>
+export const RoundLink = ({
+  icon,
+  label,
+  ...props
+}: Omit<RoundProps, 'look'> & ComponentProps<'a'>) => (
+  <a className="round-button glass" aria-label={label} {...props}>
     <Icon name={icon} />
   </a>
 )

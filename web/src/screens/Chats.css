@@ -1,3 +1,10 @@
 .no-friends {
   padding-top: 56px;
 }
+
+.none-found {
+  margin-top: 48px;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+  text-align: center;
+}

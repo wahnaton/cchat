@@ -1,29 +1,22 @@
 .page {
+  position: relative;
   height: 100%;
   overflow-y: auto;
-  padding: 68px 16px 32px;
+  padding: 16px 16px 92px;
 }
 
 .page h1 {
-  margin-left: 4px;
   color: var(--title);
-  font: 600 34px/41px var(--serif);
-  letter-spacing: 0.4px;
-}
-
-.page-corner {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: flex;
-  gap: 12px;
+  font: 600 24px/44px var(--serif);
+  letter-spacing: 0.2px;
+  text-align: center;
 }
 
 .page-status {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  margin: 2px 0 0 4px;
   color: var(--secondary);
   font-size: 15px;
   line-height: 20px;
@@ -31,9 +24,5 @@
 }
 
 .page .card {
-  margin-top: 22px;
-}
-
-.profile-link {
-  border-radius: 50%;
+  margin-top: 18px;
 }

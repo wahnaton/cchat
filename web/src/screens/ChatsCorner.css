@@ -1,0 +1,22 @@
+.chats-corner {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 12px;
+}
+
+.add-friend {
+  position: relative;
+}
+
+.add-friend .badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  pointer-events: none;
+}
+
+.profile-link {
+  border-radius: 50%;
+}

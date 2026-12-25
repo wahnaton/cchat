@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { moveToTop } from '../src/state/chats.ts'
+import { findChats, moveToTop } from '../src/state/chats.ts'
 
 const ada = { id: 1, friend_id: 11, friend: 'Ada', unread: 0 }
 const bob = { id: 2, friend_id: 12, friend: 'Bob', unread: 2 }
@@ -15,4 +15,14 @@ test('a chat moved without a new count keeps the one it had', () => {
 
 test('a chat that is not listed cannot be moved', () => {
   expect(moveToTop([ada, bob], 3, 1)).toBeUndefined()
+})
+
+test.each([
+  ['', ['Ada', 'Tomás Rivera']],
+  [' tomas ', ['Tomás Rivera']],
+  ['RIV', ['Tomás Rivera']],
+  ['zed', []],
+])('searching chats for %j finds %j', (typed, friends) => {
+  const chats = [ada, { ...bob, friend: 'Tomás Rivera' }]
+  expect(findChats(chats, typed).map((chat) => chat.friend)).toEqual(friends)
 })
