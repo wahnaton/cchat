@@ -83,8 +83,11 @@ export const Chats = ({ me }: { me: number }) => {
         <ChatsCorner me={me} />
         {hasChats && <Status />}
         {!chats && <Loading />}
-        {chats?.length === 0 && <NoFriends />}
-        {hasChats && <Found chats={chats} typed={typed} />}
+        {chats && (
+          <div className="page-content">
+            {hasChats ? <Found chats={chats} typed={typed} /> : <NoFriends />}
+          </div>
+        )}
       </main>
       {hasChats && <ChatsBar typed={typed} onType={setTyped} />}
     </>

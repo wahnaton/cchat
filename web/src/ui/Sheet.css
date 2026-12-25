@@ -1,8 +1,11 @@
 .sheet {
   width: calc(100% - 16px);
   max-width: calc(var(--column) - 16px);
+  max-height: calc(var(--screen, 100dvh) - 16px);
   margin: auto auto 8px;
-  padding: 16px 20px 22px;
+  bottom: calc(100dvh - var(--screen, 100dvh));
+  flex-direction: column;
+  padding: 0;
   border: 0;
   border-radius: 38px;
   background: rgb(255 255 255 / 0.74);
@@ -13,9 +16,25 @@
   transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+.sheet[open] {
+  display: flex;
+}
+
+.sheet:focus {
+  outline: 0;
+}
+
+.sheet.dragging {
+  transition: none;
+}
+
 @starting-style {
   .sheet[open] {
     transform: translateY(100%);
+  }
+
+  .sheet[open]::backdrop {
+    opacity: 0;
   }
 }
 
@@ -27,12 +46,23 @@
 
 .sheet::backdrop {
   background: rgb(10 30 60 / 0.22);
+  transition: opacity 0.35s;
 }
 
 .sheet-bar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  flex: none;
   align-items: center;
+  padding: 16px 16px 0;
+  touch-action: none;
+}
+
+.sheet-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 16px;
 }
 
 .sheet-bar h2 {
@@ -48,5 +78,5 @@
 .sheet-action {
   position: absolute;
   top: 16px;
-  right: 20px;
+  right: 16px;
 }

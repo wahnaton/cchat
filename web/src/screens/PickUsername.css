@@ -3,6 +3,8 @@
   height: 100%;
   flex-direction: column;
   justify-content: space-between;
+  gap: 24px;
+  overflow-y: auto;
   padding: 96px 24px 40px;
 }
 
@@ -15,4 +17,19 @@
   color: var(--secondary);
   font: var(--subhead) var(--sans);
   text-align: center;
+}
+
+@container (height < 560px) {
+  .pick-username {
+    padding: 16px 24px;
+  }
+
+  .pick-username .plate {
+    width: 96px;
+    height: 96px;
+  }
+
+  .pick-username .say h2 {
+    margin-top: 12px;
+  }
 }

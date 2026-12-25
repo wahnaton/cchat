@@ -126,5 +126,6 @@ button:disabled {
   max-width: var(--column);
   margin: 0 auto;
   overflow: hidden;
+  container-type: size;
   background: url('./assets/marble.jpg') center / cover;
 }

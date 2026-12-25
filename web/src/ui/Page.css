@@ -1,8 +1,18 @@
 .page {
   position: relative;
+  display: flex;
   height: 100%;
+  flex-direction: column;
+  padding-top: 16px;
+}
+
+.page-content {
+  min-height: 0;
+  flex: 1;
   overflow-y: auto;
-  padding: 16px 16px 92px;
+  padding: 18px 16px 92px;
+  -webkit-mask-image: linear-gradient(transparent, #000 18px calc(100% - 92px), transparent);
+  mask-image: linear-gradient(transparent, #000 18px calc(100% - 92px), transparent);
 }
 
 .page h1 {
@@ -18,8 +28,4 @@
   gap: 6px;
   color: var(--secondary);
   font: var(--subhead) var(--sans);
-}
-
-.page .card {
-  margin-top: 18px;
 }

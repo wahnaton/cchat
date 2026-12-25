@@ -1,16 +1,16 @@
 .notice {
   position: fixed;
-  z-index: 2;
-  top: 12px;
-  right: 12px;
-  left: 12px;
+  inset: 12px 12px auto;
+  width: auto;
   display: flex;
   max-width: calc(var(--column) - 24px);
   min-height: 68px;
   margin: 0 auto;
   align-items: center;
   gap: 12px;
+  border: 0;
   padding: 12px 22px 12px 14px;
+  color: inherit;
   border-radius: 34px;
 }
 
