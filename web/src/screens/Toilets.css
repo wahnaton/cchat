@@ -1,5 +1,5 @@
 .toilet-row {
-  min-height: 76px;
+  min-height: 68px;
 }
 
 .toilet-row .row-text > span {
@@ -15,10 +15,4 @@
 
 .toilet-row .row-text > .icon {
   color: #85858b;
-}
-
-.toilets-rule {
-  margin: 10px 16px 0;
-  color: var(--secondary);
-  font: var(--footnote) var(--sans);
 }

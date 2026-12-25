@@ -5,6 +5,11 @@
   left: 16px;
   display: flex;
   gap: 12px;
+  transition: opacity 0.35s;
+}
+
+.app:has(dialog[open]) .chats-bar {
+  opacity: 0;
 }
 
 .chats-bar search {

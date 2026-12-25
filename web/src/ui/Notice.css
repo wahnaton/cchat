@@ -16,7 +16,7 @@
 
 .notice.problem {
   justify-content: center;
-  color: var(--error);
+  color: var(--red);
   font-weight: 600;
 }
 

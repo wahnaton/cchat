@@ -1,14 +1,21 @@
-.sheet search {
-  display: block;
-  margin: 18px 0 22px;
+.sheet-bar search {
+  display: flex;
+  min-width: 0;
+  flex: 1;
 }
 
-.sheet .invite-link {
-  color: var(--ink);
-  overflow-wrap: anywhere;
-  user-select: all;
+.friend-tray {
+  display: grid;
+  min-height: 250px;
+  align-items: start;
+  padding-top: 18px;
 }
 
-.sheet .wide-button {
-  margin-top: 16px;
+.friend-tray > * {
+  min-width: 0;
+  grid-area: 1 / 1;
+}
+
+.friend-tray .covered {
+  visibility: hidden;
 }

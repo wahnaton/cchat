@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import './buttons.css'
 import { Icon, type IconName } from './Icon.tsx'
 
-type Look = 'glass' | 'glass solid' | 'primary' | 'flat'
+type Look = 'glass' | 'glass solid' | 'primary' | 'flat' | 'card'
 
 interface RoundProps {
   icon: IconName

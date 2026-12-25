@@ -5,14 +5,15 @@ import './SearchField.css'
 interface Props {
   label: string
   placeholder: string
+  look?: 'glass' | 'glass solid'
   typed: string
   onType: (typed: string) => void
 }
 
-export const SearchField = ({ label, placeholder, typed, onType }: Props) => {
+export const SearchField = ({ label, placeholder, look = 'glass solid', typed, onType }: Props) => {
   const input = useRef<HTMLInputElement>(null)
   return (
-    <div className="search-field glass solid">
+    <div className={`search-field ${look}`}>
       <Icon name="search" size={20} />
       <input
         ref={input}

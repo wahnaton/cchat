@@ -10,13 +10,13 @@
   position: relative;
   min-width: 0;
   color: var(--title);
-  font: 600 var(--title-1) var(--serif);
+  font: 600 var(--title-2) var(--serif);
 }
 
 .name-field span {
   display: block;
-  height: calc(34 * var(--pt) + 8px);
-  line-height: calc(34 * var(--pt) + 8px);
+  height: calc(28 * var(--pt) + 8px);
+  line-height: calc(28 * var(--pt) + 8px);
   overflow: hidden;
   padding: 0 44px;
   visibility: hidden;
@@ -38,5 +38,5 @@
 }
 
 .edit-name .clear-button {
-  margin-left: -44px;
+  margin: -4px 0 -4px -44px;
 }

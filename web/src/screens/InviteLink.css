@@ -1,0 +1,20 @@
+.invite-link .wide-button {
+  position: relative;
+  min-height: 34px;
+  background: rgb(74 84 112 / 0.68);
+  color: #fff;
+  font: 600 var(--subhead) var(--sans);
+}
+
+.invite-link .wide-button::before {
+  position: absolute;
+  inset: -5px 0;
+  content: '';
+}
+
+.invite-link p {
+  margin-top: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

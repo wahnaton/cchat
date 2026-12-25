@@ -10,7 +10,7 @@ import './Toilets.css'
 const describe = (move: ToiletMove) => {
   switch (move.kind) {
     case 'fix':
-      return `Can fix until ${move.until}`
+      return `Fix until ${move.until}`
     case 'change':
       return 'Can change now'
     case 'wait':
@@ -44,16 +44,13 @@ const ToiletRow = ({ place, changed_at }: Toilet) => {
 }
 
 export const Toilets = ({ toilets }: { toilets: Toilet[] }) => (
-  <>
-    <ul className="card">
-      {toilets
-        .toSorted((a, b) => a.place.localeCompare(b.place))
-        .map((toilet) => (
-          <li key={toilet.place}>
-            <ToiletRow {...toilet} />
-          </li>
-        ))}
-    </ul>
-    <p className="toilets-rule">You can change each toilet once a year.</p>
-  </>
+  <ul className="card">
+    {toilets
+      .toSorted((a, b) => a.place.localeCompare(b.place))
+      .map((toilet) => (
+        <li key={toilet.place}>
+          <ToiletRow {...toilet} />
+        </li>
+      ))}
+  </ul>
 )

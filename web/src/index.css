@@ -3,7 +3,7 @@
   --title: #12275a;
   --secondary: #4a5470;
   --blue: #1b4db3;
-  --error: #e9152d;
+  --red: #e9152d;
   --brass: #b8924a;
   --separator: rgb(60 60 67 / 0.2);
   --selected: rgb(100 110 130 / 0.18);
@@ -21,6 +21,7 @@
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
   --pt: min(1rem / 17, 2px);
   --title-1: calc(28 * var(--pt)) / calc(34 * var(--pt));
+  --title-2: calc(22 * var(--pt)) / calc(28 * var(--pt));
   --bar-title: min(22 * var(--pt), 28px) / 44px;
   --title-3: calc(20 * var(--pt)) / calc(25 * var(--pt));
   --body: calc(17 * var(--pt)) / calc(22 * var(--pt));

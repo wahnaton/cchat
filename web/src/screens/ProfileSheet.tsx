@@ -24,12 +24,12 @@ export const ProfileSheet = ({ id, name, username, toilets }: Props) => (
   <Sheet title="Profile" onClose={close}>
     <div className="profile">
       <div className="say">
-        <Plate person={id} size={112} />
+        <Plate person={id} size={88} />
         <ProfileName name={name} />
-        <p>@{username}</p>
+        <p>{username}</p>
       </div>
       <Toilets toilets={toilets} />
-      <WideButton look="glass" onClick={() => void signOut()}>
+      <WideButton look="card" onClick={() => void signOut()}>
         Sign Out
       </WideButton>
     </div>

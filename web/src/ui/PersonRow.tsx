@@ -9,7 +9,7 @@ export const PersonRow = ({ person, children }: { person: Person; children: Reac
     <span className="row-text">
       <span className="person">
         <span className="row-name">{person.name}</span>
-        <span className="person-username">@{person.username}</span>
+        <span className="person-username">{person.username}</span>
       </span>
       <span className="person-actions">{children}</span>
     </span>

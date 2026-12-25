@@ -58,11 +58,46 @@
   touch-action: none;
 }
 
+.sheet-bar.custom {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+
+.sheet:has(.sheet-bar.custom) {
+  background: rgb(255 255 255 / 0.5);
+}
+
+.sheet-bar.custom .glass {
+  background: linear-gradient(
+    rgb(255 255 255 / 0.42),
+    rgb(255 255 255 / 0.1) 50%,
+    rgb(255 255 255 / 0.28)
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 1.5px 1.5px 1px -0.5px #fff,
+    inset -1.5px -1.5px 1px -0.5px #fff,
+    inset 0 0 6px rgb(255 255 255 / 0.6),
+    0 0 0 0.5px rgb(10 40 80 / 0.14),
+    0 6px 18px rgb(10 40 80 / 0.18);
+}
+
+.sheet-bar.custom .search-field {
+  height: 42px;
+}
+
+.sheet-bar.custom .round-button {
+  width: 42px;
+  height: 42px;
+}
+
 .sheet-content {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 16px 16px;
+  padding: 0 20px 20px;
 }
 
 .sheet-bar h2 {

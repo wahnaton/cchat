@@ -3,26 +3,26 @@
 }
 
 .profile .say {
-  margin: 12px 0 22px;
+  margin: 16px 0 32px;
   overflow-wrap: anywhere;
 }
 
 .profile .say h2 {
   margin-top: 14px;
+  font: 600 var(--title-2) var(--serif);
 }
 
 .profile .say p {
   margin-top: 10px;
-}
-
-.profile .toilets-rule {
-  margin: 10px 16px 0;
+  font: var(--footnote) var(--sans);
 }
 
 .profile .toilet-row .row-text {
-  padding-right: 14px;
+  gap: 4px;
+  padding-right: 12px;
 }
 
 .profile .wide-button {
-  margin-top: 22px;
+  margin-top: 20px;
+  color: var(--red);
 }

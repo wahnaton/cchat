@@ -38,7 +38,7 @@ const SignedIn = ({ me }: { me: Me }) => {
       return (
         <>
           <Chats me={me.id} />
-          {route.name === 'invite' && <AddFriendSheet username={me.username} />}
+          {route.name === 'invite' && <AddFriendSheet />}
           {route.name === 'compose' && <NewMessageSheet />}
           {route.name === 'profile' && (
             <ProfileSheet id={me.id} name={me.name} username={me.username} toilets={me.toilets} />
