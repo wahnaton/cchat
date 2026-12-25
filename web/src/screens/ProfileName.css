@@ -18,15 +18,15 @@
   height: calc(34 * var(--pt) + 8px);
   line-height: calc(34 * var(--pt) + 8px);
   overflow: hidden;
-  padding: 0 40px;
+  padding: 0 44px;
   visibility: hidden;
   white-space: pre;
 }
 
 .name-field input {
   position: absolute;
-  inset: 0 38px;
-  width: calc(100% - 76px);
+  inset: 0 42px;
+  width: calc(100% - 84px);
   caret-color: var(--blue);
   outline: 0;
   text-align: center;
